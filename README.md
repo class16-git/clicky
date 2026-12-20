@@ -1,11 +1,11 @@
-# 🖱️ Clickety Desk
+# 🐝 BeezyKidz
 
 **Big work for little hands.**
 
 A pretend work computer for toddlers (ages 2–5). No login, no reading, no onboarding —
 just open it and work.
 
-→ **Live:** [https://clicky.ichlasulamalsudarmi.com](https://clicky.ichlasulamalsudarmi.com) (Vercel project `clicky`; the GitHub Pages copy at class16-git.github.io/clicky stays as a fallback)
+→ **Live:** [https://beezykidz.ichlasulamalsudarmi.com](https://beezykidz.ichlasulamalsudarmi.com), also at [https://clicky.ichlasulamalsudarmi.com](https://clicky.ichlasulamalsudarmi.com) (Vercel project `clicky`; the GitHub Pages copy at class16-git.github.io/clicky stays as a fallback)
 
 Add it to an iPad or phone home screen and it opens full screen like an app, and works with no signal.
 
@@ -118,8 +118,10 @@ Only parent settings are stored (in `localStorage`). No child activity is ever s
 Vercel project `clicky` (team "Ichlasul Amal Sudarmi's projects"), linked to this repo:
 every push to `master` goes to production, every pull request gets a preview. No build
 step; `vercel.json` only adds headers. `.vercelignore` keeps the docs and tests out of the
-site. The production address is `clicky.ichlasulamalsudarmi.com` (Cloudflare DNS: CNAME
-to Vercel, DNS only). The `*.vercel.app` addresses ask for a Vercel login, like Atlas.
+site. The production addresses are `beezykidz.ichlasulamalsudarmi.com` and
+`clicky.ichlasulamalsudarmi.com`, both serving the same app (Cloudflare DNS: CNAME to
+Vercel, DNS only). The parent settings key stays `clickety.parent` so saved settings survive
+the rename. The `*.vercel.app` addresses ask for a Vercel login, like Atlas.
 
 ## 🧪 Tests
 

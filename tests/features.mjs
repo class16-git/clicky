@@ -121,6 +121,8 @@ export async function runHacker({ boot, key, click, $, wait, ok }) {
   ok(w.eval('typeof hkWatch') === 'function' && w.eval('hkPin.watching') === true, 'the console keeps itself pinned to the newest line');
   click(w, $(w, '#tab-paper')); click(w, $(w, '#tab-terminal'));
   ok(w.eval('state.world') === 'terminal', 'coming back to the console works');
+  ok(w.document.title === 'BeezyKidz' && $(w, '.hk-title').textContent === 'BEEZYKIDZ-OS', 'the app is called BeezyKidz');
+  ok($(w, '.hk-prompt .ps').textContent.includes('kid@beezykidz'), 'the prompt uses the new name');
 }
 
 export async function runFreshPass({ boot, key, click, $, wait, ok }) {
