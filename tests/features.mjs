@@ -116,3 +116,19 @@ export async function runHacker({ boot, key, click, $, wait, ok }) {
   ok(w.document.querySelectorAll('.hk-line').length <= 80, 'the console keeps a bounded number of lines');
   ok(w.eval('timers.jobs.length') < 10, 'finished console timers are released');
 }
+
+export async function runFreshPass({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  'abc'.split('').forEach(k => key(w, k)); await wait(350);
+  ok($(w, '#docs-count').textContent.includes('3'), 'Notes shows how many letters she wrote');
+  click(w, $(w, '#tab-draw'));
+  ok(!!$(w, '.pot.eraser'), 'Draw has an eraser');
+  click(w, $(w, '.pot.eraser'));
+  ok(w.eval('state.draw.color') === '#ffffff', 'the eraser paints with the paper colour');
+  click(w, $(w, '#tab-parcels'));
+  click(w, $(w, '.parcel'));
+  ok($(w, '#scanner').classList.contains('beam'), 'the scanner shines when a parcel is scanned');
+  click(w, $(w, '#tab-call'));
+  ok($(w, '.live-badge').textContent.includes('LIVE'), 'the call shows a green LIVE pill');
+}

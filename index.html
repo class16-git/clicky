@@ -365,6 +365,95 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4fc3f7;outli
   .draw-thumb{height:46px;width:62px;min-width:62px}
 }
 
+/* === FRESH PASS (2026-12-21) === */
+/* Terminal tweaks: scanlines stay inside the console, keys centred, calmer lock colours */
+.hk-screen::after{display:none}
+#terminal-world::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.hk-pad{grid-template-columns:repeat(auto-fit,minmax(86px,112px));justify-content:center;max-width:none;z-index:2}
+.hk-step.done{background:rgba(57,255,106,.22);transform:scale(1.08)}
+#hk-rain.on{opacity:.8}
+
+/* Notes: a sheet of ruled paper on a desk */
+#paper-world{background:#ece7e0}
+#paper-world .docs-toolbar{margin:12px auto 10px;border-radius:20px;border:none;background:#fff;
+  box-shadow:0 4px 18px rgba(0,0,0,.10);max-width:calc(100% - 24px);padding:8px 10px}
+#paper-world .docs-write{width:calc(100% - 32px);max-width:860px;margin:0 auto 16px;background-color:#fff;border-radius:8px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 0 rgba(0,0,0,.04);padding:22px 28px 22px 64px;
+  background-image:linear-gradient(90deg,transparent 46px,#fca5a5 46px,#fca5a5 48px,transparent 48px),
+    linear-gradient(transparent calc(1.8em - 1px),#dbe7f3 calc(1.8em - 1px));
+  background-size:100% 100%,100% 1.8em;background-attachment:local;background-position:0 0,0 22px}
+#paper-world .docs-hint{bottom:26px;right:max(26px,calc(50% - 414px));font-size:16px;font-weight:700;color:#64748b;
+  background:#f8fafc;border-color:#e2e8f0;padding:6px 12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+body.theme-space #paper-world{background:#0f0a2b}
+body.theme-space #paper-world .docs-toolbar{background:#1d1749}
+body.theme-space #paper-world .docs-write{background-color:#1d1749;
+  background-image:linear-gradient(90deg,transparent 46px,#f472b6 46px,#f472b6 48px,transparent 48px),
+    linear-gradient(transparent calc(1.8em - 1px),#2c2470 calc(1.8em - 1px))}
+
+/* Draw: the paper sits on an easel */
+#draw-world{background:repeating-linear-gradient(90deg,#e7d3b0 0 26px,#e2cca6 26px 52px)}
+.draw-tools,.draw-gallery{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.draw-stage{padding:14px}
+#draw-canvas{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:14px;
+  box-shadow:0 12px 30px rgba(80,50,10,.28),0 0 0 6px #fff}
+.pot.eraser{background:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;border-color:#e5e7eb}
+
+/* Parcels: sky, sun, clouds and a road */
+.belt-zone{position:relative}
+.sky-sun{position:absolute;top:14px;right:22px;font-size:54px;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,200,0,.6))}
+.sky-cloud{position:absolute;font-size:46px;opacity:.9;pointer-events:none}
+.sky-cloud.c1{top:18px;left:8%}
+.sky-cloud.c2{top:46px;left:42%;font-size:34px;opacity:.75}
+.belt{position:relative;z-index:1}
+.belt-row{position:relative;z-index:1}
+.scanner{position:relative;z-index:1}
+.scanner.beam::after{content:'';position:absolute;left:50%;bottom:100%;width:4px;height:120px;margin-left:-2px;
+  background:linear-gradient(#ef4444,rgba(239,68,68,0));box-shadow:0 0 12px #ef4444;animation:beamUp .35s ease-out}
+@keyframes beamUp{0%{opacity:1;transform:scaleY(.2);transform-origin:bottom}100%{opacity:0;transform:scaleY(1);transform-origin:bottom}}
+.dock-zone{width:100%;background:linear-gradient(#57534e 0,#57534e 100%);position:relative;padding-top:14px;padding-bottom:10px}
+.dock-zone::before{content:'';position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;
+  background:repeating-linear-gradient(90deg,#fde68a 0 36px,transparent 36px 70px);opacity:.85}
+.truck{position:relative;z-index:1}
+.delivered{position:relative;z-index:1;background:rgba(0,0,0,.35);border-radius:14px;padding:4px 10px}
+.flying-parcel{position:fixed;z-index:400;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,-.2,.5,1.2),width .45s,height .45s}
+body.theme-space .dock-zone{background:#1f1b3a}
+
+/* Call: friendlier tiles, a green LIVE pill, round controls */
+#call-world{background:radial-gradient(ellipse at 50% 0%,#2a2a52 0%,#15152b 70%)}
+.meet-grid{max-width:980px;width:100%;margin:0 auto}
+.meet-tile{border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#tile-0{background:linear-gradient(145deg,#ff8a80,#ff6b9a)}
+#tile-1{background:linear-gradient(145deg,#4ecdc4,#3b82f6)}
+#tile-2{background:linear-gradient(145deg,#c084fc,#7c3aed)}
+#tile-self{background:linear-gradient(145deg,#fcd34d,#f97316)}
+.meet-avatar{width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.28);display:flex;align-items:center;
+  justify-content:center;font-size:56px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.meet-name{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.45);color:#fff;font-weight:700;
+  font-size:13px;padding:4px 10px;border-radius:12px}
+.meet-tile.speaking{box-shadow:0 0 0 4px #4ade80,0 8px 22px rgba(0,0,0,.35)}
+.meet-tile.speaking .meet-avatar{animation:talk .3s ease-in-out 4 alternate}
+@keyframes talk{from{transform:scale(1)}to{transform:scale(1.08)}}
+.live-badge{background:#16a34a;border-radius:20px;padding:5px 12px;font-size:12px;z-index:3;
+  box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.meet-controls{background:transparent;border-top:none;padding:10px}
+.meet-controls .meet-btn{width:62px;height:62px;font-size:26px;background:#2f2f4d;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.meet-reactions{background:rgba(255,255,255,.06);border-radius:30px;margin:0 auto 10px;padding:6px 12px;width:fit-content;max-width:calc(100% - 20px)}
+.react-btn{border-radius:50%;background:rgba(255,255,255,.08)}
+@media (max-width:600px){
+  .meet-avatar{width:62px;height:62px;font-size:38px}
+  #paper-world .docs-write{padding:16px 16px 16px 44px;width:calc(100% - 16px);
+    background-image:linear-gradient(90deg,transparent 30px,#fca5a5 30px,#fca5a5 32px,transparent 32px),
+      linear-gradient(transparent calc(1.8em - 1px),#dbe7f3 calc(1.8em - 1px))}
+  .sky-sun{font-size:40px}
+  .sky-cloud{display:none}
+}
+@media (max-height:560px){
+  .meet-avatar{width:52px;height:52px;font-size:32px}
+  .meet-controls .meet-btn{width:52px;height:52px}
+}
+
 /* === CALM MODE (parent reduced motion) === */
 body.calm *{animation:none!important;transition:none!important}
 
@@ -631,7 +720,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
         <button class="docs-btn sticker" data-action="docs-sticker" data-s="🌈" aria-label="Rainbow">🌈</button>
       </div>
       <div class="docs-write sz-1" id="docs-area" contenteditable="true" spellcheck="false"></div>
-      <div class="docs-hint">✏️</div>
+      <div class="docs-hint" id="docs-count">✏️ 0</div>
     </div>
 
     <!-- ===== TERMINAL WORLD: LITTLE HACKER CONSOLE ===== -->
@@ -665,6 +754,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
         <button class="pot" data-action="draw-color" data-color="#a855f7" style="background:#a855f7" aria-label="Purple"></button>
         <button class="pot" data-action="draw-color" data-color="#2d2d2d" style="background:#2d2d2d" aria-label="Black"></button>
         <button class="pot rainbow" data-action="draw-color" data-color="rainbow" aria-label="Rainbow"></button>
+        <button class="pot eraser" data-action="draw-color" data-color="#ffffff" aria-label="Eraser">🧽</button>
         <span class="draw-sep"></span>
         <button class="draw-btn" id="draw-size" data-action="draw-size" aria-label="Brush size"><span class="dot" id="draw-size-dot"></span></button>
         <button class="draw-btn" id="draw-stamp" data-action="draw-stamp" aria-label="Sticker">⭐</button>
@@ -677,9 +767,12 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <!-- ===== PARCELS WORLD ===== -->
     <div id="parcels-world" class="world">
       <div class="belt-zone">
+        <span class="sky-sun" aria-hidden="true">☀️</span>
+        <span class="sky-cloud c1" aria-hidden="true">☁️</span>
+        <span class="sky-cloud c2" aria-hidden="true">☁️</span>
         <div class="belt-row" id="belt-row"></div>
         <div class="belt" id="belt"></div>
-        <div class="scanner" aria-hidden="true">📟<span class="scan-light" id="scan-light"></span></div>
+        <div class="scanner" id="scanner" aria-hidden="true">📟<span class="scan-light" id="scan-light"></span></div>
       </div>
       <div class="dock-zone">
         <div class="truck" id="truck">
@@ -692,7 +785,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 
     <!-- ===== CALL WORLD ===== -->
     <div id="call-world" class="world">
-      <div class="live-badge">📹 LIVE</div>
+      <div class="live-badge">● LIVE</div>
       <div class="meet-grid">
         <div class="meet-tile" id="tile-0" data-action="meet-tile" role="button" tabindex="0" aria-label="Wave to Momo">
           <div class="meet-avatar">👩</div>
@@ -1119,7 +1212,7 @@ function typeIntoDocs(text) {
   } catch(e) {
     a.appendChild(wrap);
   }
-  state.docs.chars = a.textContent.length;
+  state.docs.chars = a.textContent.length; updateDocsCount();
   if (state.meet.sharing) updateShareView();
 }
 // A sticker goes at the caret if she is typing, otherwise at the end, without
@@ -1132,9 +1225,13 @@ function stickerIntoDocs(emoji) {
   var wrap = node;
   if (state.docs.size > 1) { var big = document.createElement('span'); big.appendChild(wrap); wrap = big; }
   a.appendChild(wrap);
-  state.docs.chars = a.textContent.length;
+  state.docs.chars = a.textContent.length; updateDocsCount();
   a.scrollTop = a.scrollHeight;
   if (state.meet.sharing) updateShareView();
+}
+function updateDocsCount() {
+  var a = docsArea(), c = document.getElementById('docs-count');
+  if (c) c.textContent = '✏️ ' + (a ? Array.from(a.textContent.replace(/\s/g, '')).length : 0);
 }
 function backspaceDocs(n) {
   var a = docsArea();
@@ -1142,7 +1239,7 @@ function backspaceDocs(n) {
   var txt = a.textContent;
   if (!txt.length) return;
   a.textContent = txt.slice(0, Math.max(0, txt.length - n));
-  state.docs.chars = a.textContent.length;
+  state.docs.chars = a.textContent.length; updateDocsCount();
   caretToEnd();
 }
 
@@ -1258,7 +1355,7 @@ function hkStream(lines, done) {
       })();
       return;
     }
-    if (line === '~RAIN~') { hkRain(1800); hkLater(next, hkFast() ? 0 : 700); return; }
+    if (line === '~RAIN~') { hkRain(2600); hkLater(next, hkFast() ? 0 : 700); return; }
     var ok = line.indexOf('✓') === 0;
     var d = hkAddLine('', ok ? 'ok' : '');
     if (!d) { next(); return; }
@@ -1639,12 +1736,38 @@ function flashScanner() {
   var l = document.getElementById('scan-light');
   if (!l) return;
   l.classList.add('go');
+  var sc = document.getElementById('scanner');
+  if (sc && !state.settings.calm) { sc.classList.remove('beam'); void sc.offsetWidth; sc.classList.add('beam'); }
   setTimeout(function(){ l.classList.remove('go'); }, 350);
   var belt = document.getElementById('belt');
   if (belt && !state.settings.calm) { belt.classList.remove('moving'); void belt.offsetWidth; belt.classList.add('moving'); }
 }
 // One tap = one parcel scanned and loaded. A full truck is sent by that same tap.
-function loadParcel(id, seed) {
+// The tapped parcel flies from the belt into its slot on the truck.
+function flyParcel(fromRect, parcel) {
+  if (!fromRect || state.settings.calm) return false;
+  var cargo = document.getElementById('cargo');
+  var slot = cargo && cargo.children[state.parcels.truck.length - 1];
+  if (!slot || !slot.getBoundingClientRect) return false;
+  var to = slot.getBoundingClientRect();
+  if (!to.width || !fromRect.width) return false;
+  var f = document.createElement('div');
+  f.className = 'flying-parcel';
+  f.textContent = parcel.icon;
+  f.style.background = parcel.color;
+  f.style.left = fromRect.left + 'px'; f.style.top = fromRect.top + 'px';
+  f.style.width = fromRect.width + 'px'; f.style.height = fromRect.height + 'px';
+  f.style.fontSize = '32px';
+  slot.style.visibility = 'hidden';
+  var layer = document.getElementById('particle-layer') || document.body;
+  layer.appendChild(f);
+  void f.offsetWidth;
+  f.style.transform = 'translate(' + (to.left - fromRect.left) + 'px,' + (to.top - fromRect.top) + 'px)';
+  f.style.width = to.width + 'px'; f.style.height = to.height + 'px';
+  setTimeout(function(){ f.remove(); slot.style.visibility = ''; }, 480);
+  return true;
+}
+function loadParcel(id, seed, fromRect) {
   var P = state.parcels;
   if (P.sending) return false;
   fillBelt();
@@ -1658,7 +1781,11 @@ function loadParcel(id, seed) {
   sound.play('tick');
   setTimeout(function(){ sound.play('sparkle'); }, 90);
   renderParcels();
-  if (P.truck.length >= TRUCK_SIZE) sendTruck();
+  var flew = flyParcel(fromRect, parcel);
+  if (P.truck.length >= TRUCK_SIZE) {
+    P.sending = true;                               // no seventh parcel while it drives off
+    if (flew) timers.jobs.push(setTimeout(sendTruck, 480)); else sendTruck();
+  }
   return true;
 }
 function sendTruck() {
@@ -1919,6 +2046,7 @@ function resetSession() {
   burst = null;
   var area = docsArea();
   if (area) area.textContent = '';
+  updateDocsCount();
   state.docs = { bold:false, italic:false, color:null, size:1, chars:0 };
   state.terminal = { lines:0, runs:0, step:0, mission:0, missionsDone:0 };
   state.meet = { muted:false, camOff:false, hand:false, sharing:false, responder:0 };
@@ -2011,6 +2139,7 @@ function dispatch(action, el, e) {
     case 'docs-input': {
       var a = docsArea();
       if (a) state.docs.chars = a.textContent.length;
+      updateDocsCount(); updateDocsCount();
       if (state.meet.sharing) updateShareView();
       break;
     }
@@ -2043,7 +2172,7 @@ function dispatch(action, el, e) {
       break;
 
     case 'parcel':
-      if (loadParcel(parseInt(el.dataset.id, 10))) sparkleBurst(x, y, 3);
+      if (loadParcel(parseInt(el.dataset.id, 10), null, el.getBoundingClientRect ? el.getBoundingClientRect() : null)) sparkleBurst(x, y, 3);
       else { sound.play('nudge'); sparkleBurst(x, y, 1); }   // truck is on the road: still a reply
       break;
 
