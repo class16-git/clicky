@@ -373,6 +373,9 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4fc3f7;outli
 .hk-pad{grid-template-columns:repeat(auto-fit,minmax(86px,112px));justify-content:center;max-width:none;z-index:2}
 .hk-step.done{background:rgba(57,255,106,.22);transform:scale(1.08)}
 #hk-rain.on{opacity:.8}
+/* Bottom line fix: the newest line always sits clear above the keys */
+.hk-screen{padding-bottom:0;overflow-anchor:none;min-height:0}
+.hk-tail{height:clamp(24px,4vh,40px);flex-shrink:0}
 
 /* Notes: a sheet of ruled paper on a desk */
 #paper-world{background:#ece7e0}
@@ -741,6 +744,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <div class="hk-screen" id="hk-screen">
         <div id="hk-lines"></div>
         <div class="hk-prompt"><span class="ps">kid@clickety:~$ </span><span id="hk-typed"></span><span class="hk-cursor">_</span></div>
+        <div class="hk-tail" aria-hidden="true"></div>
       </div>
       <div class="hk-pad" id="hk-pad"></div>
       <div id="hk-granted" aria-live="polite"></div>
@@ -1283,7 +1287,27 @@ function hkFill(t) {
   return t.replace('{thing}', HK_THINGS[Math.floor(Math.random() * HK_THINGS.length)])
           .replace('{msg}', HK_MSGS[Math.floor(Math.random() * HK_MSGS.length)]);
 }
-function hkScroll() { var sc = document.getElementById('hk-screen'); if (sc) sc.scrollTop = sc.scrollHeight; }
+// Keep the console pinned to its newest line, also after fonts, emoji or a resize change line heights.
+var hkPin = { raf: 0, watching: false };
+function hkPinNow() { var sc = document.getElementById('hk-screen'); if (sc) sc.scrollTop = sc.scrollHeight; }
+function hkScroll() {
+  hkPinNow();
+  if (hkPin.raf) return;
+  var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+  hkPin.raf = raf(function(){ hkPin.raf = 0; hkPinNow(); });
+}
+function hkWatch() {
+  if (hkPin.watching) return;
+  hkPin.watching = true;
+  var lines = document.getElementById('hk-lines'), sc = document.getElementById('hk-screen');
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function(){ if (state.world === 'terminal') hkScroll(); });
+    if (lines) ro.observe(lines);
+    if (sc) ro.observe(sc);
+  }
+  window.addEventListener('resize', function(){ if (state.world === 'terminal') hkScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ hkScroll(); });
+}
 function hkAddLine(text, cls) {
   var box = document.getElementById('hk-lines');
   if (!box) return null;
@@ -1471,6 +1495,8 @@ function initTerminal() {
               HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].icon + '  (tap a key)', 'dim');
   }
   renderMission();
+  hkWatch();
+  hkScroll();
 }
 function resetTerminal() {
   hk.queue = []; hk.busy = false; hk.rainUntil = 0;
