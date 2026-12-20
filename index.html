@@ -306,6 +306,59 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 .pp-row.pp-fs-exit .pp-btn{background:#2563eb;border-color:#3b82f6}
 .pp-note{font-size:12px;color:rgba(255,255,255,.5);line-height:1.4}
 
+/* === UI POLISH (2026-12-20) === */
+body,#home-screen,#call-world,#parcels-world,.pp-card,.gu-card{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+.world-badge{display:none;font-size:28px;line-height:1;padding:0 6px}
+.docs-sep{width:2px;align-self:stretch;background:#e4e4e7;margin:4px 2px}
+.docs-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.docs-toolbar::-webkit-scrollbar{display:none}
+.docs-btn{flex-shrink:0}
+.docs-btn.sticker{font-size:26px}
+.meet-tile[data-action]{cursor:pointer}
+.meet-tile[data-action]:active{transform:scale(.97)}
+/* dock: bigger, and each world has its own colour when it is open */
+.chrome-dock{gap:10px}
+.bar-btn{width:66px;height:62px;border-radius:16px;transition:transform .15s,background .15s}
+.bar-icon{font-size:30px}
+.bar-label{font-size:10px;font-weight:600}
+.bar-btn.active{transform:translateY(-3px)}
+#bar-paper.active{background:rgba(79,195,247,.28)}
+#bar-terminal.active{background:rgba(34,197,94,.28)}
+#bar-draw.active{background:rgba(244,114,182,.30)}
+#bar-parcels.active{background:rgba(249,115,22,.30)}
+#bar-call.active{background:rgba(167,139,250,.32)}
+#bar-paper.active .bar-label{color:#7dd3fc}
+#bar-terminal.active .bar-label{color:#86efac}
+#bar-draw.active .bar-label{color:#f9a8d4}
+#bar-parcels.active .bar-label{color:#fdba74}
+#bar-call.active .bar-label{color:#c4b5fd}
+/* every button answers a press */
+.bar-btn:active,.docs-btn:active,.meet-btn:active,.pot:active,.draw-btn:active,.react-btn:active,.chrome-tab:active,.lock-btn:active,.gu-key:active,.pp-btn:active{transform:scale(.92)}
+/* keyboard users can see where they are */
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #4fc3f7;outline-offset:2px}
+#docs-area:focus-visible{outline:none}
+/* a world slides in gently when it opens */
+.world.active{animation:worldIn .22s ease-out}
+@keyframes worldIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (max-width:600px){
+  .chrome-tab{display:none!important}
+  .world-badge{display:block}
+  .chrome-top{min-height:52px}
+  .chrome-dock{gap:6px;padding-left:4px;padding-right:4px}
+  .bar-btn{width:auto;flex:1;max-width:76px;min-width:52px}
+}
+
+@media (max-height:560px){
+  .parcel{height:62px;font-size:28px}
+  .scanner{display:none}
+  .cargo{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,36px);gap:4px;padding:6px}
+  .slot{font-size:20px}
+  .cab{font-size:62px}
+  .delivered{min-height:24px;font-size:20px}
+  .draw-gallery{min-height:60px;padding:4px 10px}
+  .draw-thumb{height:46px;width:62px;min-width:62px}
+}
+
 /* === CALM MODE (parent reduced motion) === */
 body.calm *{animation:none!important;transition:none!important}
 
@@ -532,10 +585,10 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 <div id="home-screen">
   <div class="stars" id="stars"></div>
   <div class="aurora"></div>
-  <span class="float-emoji fe1">📝</span>
-  <span class="float-emoji fe2">📊</span>
-  <span class="float-emoji fe3">💻</span>
-  <span class="float-emoji fe4">💼</span>
+  <span class="float-emoji fe1">📄</span>
+  <span class="float-emoji fe2">🎨</span>
+  <span class="float-emoji fe3">📦</span>
+  <span class="float-emoji fe4">📹</span>
 
   <button class="home-kbd" id="home-kbd-btn" data-action="enter" aria-label="Start working">⌨️</button>
   <h1 class="home-title">Clickety Desk</h1>
@@ -557,6 +610,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <div class="cdot cdot-y"></div>
       <div class="cdot cdot-g"></div>
     </div>
+    <div class="world-badge" id="world-badge" aria-hidden="true">📄</div>
     <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
@@ -576,6 +630,12 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
         <button class="docs-btn" id="btn-green" data-action="docs-color" data-color="#22c55e" aria-label="Green text" style="color:#22c55e">A</button>
         <button class="docs-btn" id="btn-blue" data-action="docs-color" data-color="#3b82f6" aria-label="Blue text" style="color:#3b82f6">A</button>
         <button class="docs-btn" id="btn-size" data-action="docs-size" aria-label="Text size">T+</button>
+        <span class="docs-sep"></span>
+        <button class="docs-btn sticker" data-action="docs-sticker" data-s="⭐" aria-label="Star">⭐</button>
+        <button class="docs-btn sticker" data-action="docs-sticker" data-s="🐱" aria-label="Cat">🐱</button>
+        <button class="docs-btn sticker" data-action="docs-sticker" data-s="🚗" aria-label="Car">🚗</button>
+        <button class="docs-btn sticker" data-action="docs-sticker" data-s="❤️" aria-label="Heart">❤️</button>
+        <button class="docs-btn sticker" data-action="docs-sticker" data-s="🌈" aria-label="Rainbow">🌈</button>
       </div>
       <div class="docs-write sz-1" id="docs-area" contenteditable="true" spellcheck="false"></div>
       <div class="docs-hint">✏️</div>
@@ -634,16 +694,16 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <div id="call-world" class="world">
       <div class="live-badge">📹 LIVE</div>
       <div class="meet-grid">
-        <div class="meet-tile" id="tile-0">
+        <div class="meet-tile" id="tile-0" data-action="meet-tile" role="button" tabindex="0" aria-label="Wave to Momo">
           <div class="meet-avatar">👩</div>
           <div class="meet-name">Momo</div>
           <div class="meet-wave">👋</div>
         </div>
-        <div class="meet-tile" id="tile-1">
+        <div class="meet-tile" id="tile-1" data-action="meet-tile" role="button" tabindex="0" aria-label="Wave to Kiki">
           <div class="meet-avatar">🧒</div>
           <div class="meet-name">Kiki</div>
         </div>
-        <div class="meet-tile" id="tile-2">
+        <div class="meet-tile" id="tile-2" data-action="meet-tile" role="button" tabindex="0" aria-label="Wave to Bubu">
           <div class="meet-avatar">🧔</div>
           <div class="meet-name">Bubu</div>
           <div class="meet-wave">👋</div>
@@ -978,6 +1038,8 @@ function switchWorld(world) {
   var bar = document.getElementById('bar-' + world);
   if (bar) bar.classList.add('active');
   state.world = world;
+  var badge = document.getElementById('world-badge');
+  if (badge) badge.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
   else if (world === 'parcels') initParcels();
@@ -1058,6 +1120,20 @@ function typeIntoDocs(text) {
     a.appendChild(wrap);
   }
   state.docs.chars = a.textContent.length;
+  if (state.meet.sharing) updateShareView();
+}
+// A sticker goes at the caret if she is typing, otherwise at the end, without
+// focusing the page (so a tablet does not open its keyboard for a tap).
+function stickerIntoDocs(emoji) {
+  var a = docsArea();
+  if (!a || !emoji) return;
+  if (document.activeElement === a) { typeIntoDocs(emoji); return; }
+  var node = document.createTextNode(emoji);
+  var wrap = node;
+  if (state.docs.size > 1) { var big = document.createElement('span'); big.appendChild(wrap); wrap = big; }
+  a.appendChild(wrap);
+  state.docs.chars = a.textContent.length;
+  a.scrollTop = a.scrollHeight;
   if (state.meet.sharing) updateShareView();
 }
 function backspaceDocs(n) {
@@ -1790,6 +1866,24 @@ function dispatch(action, el, e) {
       syncDocsButtons();
       sound.playAny(['pop','bloop','chime']); sparkleBurst(x, y, 3);
       break;
+
+    case 'docs-sticker':
+      stickerIntoDocs(el.dataset.s);
+      sound.playAny(['pop','bloop']); sparkleBurst(x, y, 3);
+      break;
+
+    case 'meet-tile': {
+      // she waves at someone, and that person answers her
+      showTileReaction(document.getElementById('tile-self'), '👋');
+      var who = el;
+      var wv = who.querySelector('.meet-wave');
+      if (wv && !state.settings.calm) { wv.classList.add('go'); setTimeout(function(){ wv.classList.remove('go'); }, 2500); }
+      who.classList.add('speaking');
+      setTimeout(function(){ who.classList.remove('speaking'); }, 1400);
+      setTimeout(function(){ showTileReaction(who, FAMILY_RESPONSES[Math.floor(Math.random() * FAMILY_RESPONSES.length)]); sound.play('pop'); }, 450);
+      sound.play('chime');
+      break;
+    }
 
     case 'docs-input': {
       var a = docsArea();

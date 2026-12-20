@@ -81,3 +81,18 @@ export async function runParcels({ boot, key, click, $, wait, ok }) {
   ok(w.document.querySelectorAll('#delivered span').length === 1 && w.document.querySelectorAll('.slot.full').length === 0, 'a sent truck leaves a tick and an empty truck comes back');
   ok(w.eval('state.session.celebrated') === true, 'a delivery counts as finished work');
 }
+
+export async function runPolish({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '[data-action="docs-sticker"]'));
+  ok($(w, '#docs-area').textContent.includes('⭐'), 'a Notes sticker lands on the page');
+  ok(w.document.activeElement !== $(w, '#docs-area'), 'a sticker tap does not open the tablet keyboard');
+  click(w, $(w, '#bar-parcels'));
+  ok($(w, '#world-badge').textContent === '📦', 'the top bar shows which world is open');
+  click(w, $(w, '#bar-call'));
+  click(w, $(w, '#tile-0'));
+  ok($(w, '#tile-self .tile-reaction') && $(w, '#tile-0').classList.contains('speaking'), 'tapping a colleague makes them answer');
+  await wait(600);
+  ok(!!$(w, '#tile-0 .tile-reaction'), 'the colleague reacts back');
+}
