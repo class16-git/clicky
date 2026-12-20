@@ -369,6 +369,48 @@ body.theme-space .draw-btn{background:#241c5c;border-color:#3a2f8a;color:#e6e1ff
 body.theme-space .draw-btn .dot{background:#e6e1ff}
 #share-view .share-pic{display:block;width:100%;max-height:30vh;object-fit:contain;margin-top:8px;border-radius:8px;border:1px solid #eee}
 
+/* === PARCELS WORLD === */
+#parcels-world{background:linear-gradient(#e0f2fe 0%,#f0f9ff 55%,#d6d3d1 55%,#e7e5e4 100%);
+  display:none;flex-direction:column;font-family:system-ui,-apple-system,sans-serif}
+#parcels-world.active{display:flex}
+.belt-zone{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;min-height:0}
+.belt-row{display:flex;justify-content:center;align-items:flex-end;gap:12px;flex-wrap:nowrap}
+.parcel{
+  width:92px;height:84px;min-width:72px;border-radius:12px;border:none;cursor:pointer;position:relative;
+  display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:1;
+  box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 4px 10px rgba(0,0,0,.18);
+  transition:transform .15s;
+}
+.parcel::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:rgba(255,255,255,.45)}
+.parcel span{position:relative}
+.parcel:active{transform:scale(.92)}
+.parcel.arrive{animation:parcelIn .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes parcelIn{0%{transform:translateX(-60px);opacity:0}100%{transform:none;opacity:1}}
+.belt{height:22px;border-radius:11px;background:repeating-linear-gradient(90deg,#44403c 0 18px,#57534e 18px 36px);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.15)}
+.belt.moving{animation:beltRun .5s linear 2}
+@keyframes beltRun{from{background-position:0 0}to{background-position:36px 0}}
+.scanner{align-self:center;display:flex;align-items:center;gap:10px;background:#1f2937;color:#fff;
+  border-radius:14px;padding:6px 14px;font-size:24px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.scan-light{width:22px;height:22px;border-radius:50%;background:#374151;transition:background .1s}
+.scan-light.go{background:#22c55e;box-shadow:0 0 14px #22c55e}
+.dock-zone{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px 12px;flex-shrink:0}
+.truck{display:flex;align-items:flex-end;gap:0;transition:transform 1.1s ease-in}
+.truck.away{transform:translateX(130vw)}
+.truck.arrive{animation:truckIn .7s cubic-bezier(.34,1.3,.64,1)}
+@keyframes truckIn{0%{transform:translateX(-130vw)}100%{transform:none}}
+.cargo{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:6px;
+  padding:8px;background:#fff;border:4px solid #f97316;border-radius:12px 4px 4px 12px}
+.slot{border-radius:8px;background:#f5f5f4;border:2px dashed #d6d3d1;display:flex;align-items:center;justify-content:center;font-size:24px}
+.slot.full{border-style:solid;border-color:rgba(0,0,0,.12);animation:slotIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slotIn{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.cab{font-size:84px;line-height:.9;transform:scaleX(-1);margin-left:-6px}
+.delivered{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:34px;font-size:26px}
+.delivered:empty::before{content:'🏠';opacity:.3}
+body.theme-space #parcels-world{background:linear-gradient(#1d1749 0%,#140f33 55%,#0f0a2b 55%,#0a061e 100%)}
+body.theme-space .cargo{background:#241c5c}
+body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
+
 /* === CALL WORLD === */
 #call-world{background:#1a1a2e;font-family:system-ui,sans-serif;display:none;flex-direction:column;position:absolute}
 #call-world.active{display:flex}
@@ -518,6 +560,7 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
     <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
+    <button class="chrome-tab" id="tab-parcels" data-action="world" data-w="parcels" aria-label="Parcels">📦<span class="tab-word"> Parcels</span></button>
     <button class="chrome-tab" id="tab-call" data-action="world" data-w="call" aria-label="Call">📹<span class="tab-word"> Call</span></button>
     <button class="lock-btn" id="lock-btn" data-action="grownup-open" aria-label="Grown-ups">🔒</button>
   </div>
@@ -569,6 +612,22 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
       </div>
       <div class="draw-stage"><canvas id="draw-canvas" aria-label="Drawing paper"></canvas></div>
       <div class="draw-gallery" id="draw-gallery" aria-label="Finished drawings"></div>
+    </div>
+
+    <!-- ===== PARCELS WORLD ===== -->
+    <div id="parcels-world" class="world">
+      <div class="belt-zone">
+        <div class="belt-row" id="belt-row"></div>
+        <div class="belt" id="belt"></div>
+        <div class="scanner" aria-hidden="true">📟<span class="scan-light" id="scan-light"></span></div>
+      </div>
+      <div class="dock-zone">
+        <div class="truck" id="truck">
+          <div class="cargo" id="cargo"></div>
+          <div class="cab" aria-hidden="true">🚚</div>
+        </div>
+        <div class="delivered" id="delivered" aria-label="Trucks sent"></div>
+      </div>
     </div>
 
     <!-- ===== CALL WORLD ===== -->
@@ -626,6 +685,9 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
     </button>
     <button class="bar-btn" id="bar-draw" data-action="world" data-w="draw">
       <span class="bar-icon">🎨</span><span class="bar-label">Draw</span>
+    </button>
+    <button class="bar-btn" id="bar-parcels" data-action="world" data-w="parcels">
+      <span class="bar-icon">📦</span><span class="bar-label">Parcels</span>
     </button>
     <button class="bar-btn" id="bar-call" data-action="world" data-w="call">
       <span class="bar-icon">📹</span><span class="bar-label">Call</span>
@@ -768,6 +830,7 @@ var state = {
   docs:     { bold:false, italic:false, color:null, size:1, chars:0 },
   terminal: { jobs:[], seq:0 },
   meet:     { muted:false, camOff:false, hand:false, sharing:false, responder:0 },
+  parcels:  { belt:[], truck:[], delivered:0, seq:0, sending:false },
   draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
   session:  { celebrated:false, lastInteraction:Date.now() },
   settings: { soundOn:true, volume:0.7, calm:false }
@@ -917,6 +980,7 @@ function switchWorld(world) {
   state.world = world;
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
+  else if (world === 'parcels') initParcels();
   else if (world === 'call') { syncMeet(); waveOnce(); }
 }
 
@@ -1321,6 +1385,101 @@ function latestDrawingUrl() {
   return state.draw.gallery.length ? state.draw.gallery[state.draw.gallery.length - 1] : '';
 }
 
+// ===== PARCELS: SCAN, LOAD, SEND THE TRUCK =====
+var PARCEL_KINDS = [
+  {icon:'🧸', color:'#fcd34d'}, {icon:'📚', color:'#93c5fd'}, {icon:'👟', color:'#fca5a5'},
+  {icon:'🎁', color:'#c4b5fd'}, {icon:'🍎', color:'#86efac'}, {icon:'⚽', color:'#fdba74'},
+  {icon:'🧃', color:'#f9a8d4'}, {icon:'🪀', color:'#a5f3fc'}
+];
+var TRUCK_SIZE = 6, BELT_SIZE = 4, DELIVERED_CAP = 12;
+function newParcel(seed) {
+  var k;
+  if (seed) {
+    var h = 0;
+    for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    k = PARCEL_KINDS[h % PARCEL_KINDS.length];
+  } else k = PARCEL_KINDS[Math.floor(Math.random() * PARCEL_KINDS.length)];
+  return { id: ++state.parcels.seq, icon: k.icon, color: k.color, fresh: true };
+}
+function fillBelt() {
+  while (state.parcels.belt.length < BELT_SIZE) state.parcels.belt.push(newParcel());
+}
+function renderParcels() {
+  var row = document.getElementById('belt-row');
+  var cargo = document.getElementById('cargo');
+  var del = document.getElementById('delivered');
+  if (!row || !cargo || !del) return;
+  row.textContent = '';
+  state.parcels.belt.forEach(function(p) {
+    var b = document.createElement('button');
+    b.className = 'parcel' + (p.fresh ? ' arrive' : '');
+    b.dataset.action = 'parcel';
+    b.dataset.id = String(p.id);
+    b.style.background = p.color;
+    b.setAttribute('aria-label', 'Parcel');
+    var ic = document.createElement('span'); ic.textContent = p.icon;
+    b.appendChild(ic);
+    row.appendChild(b);
+    p.fresh = false;
+  });
+  cargo.textContent = '';
+  for (var i = 0; i < TRUCK_SIZE; i++) {
+    var slot = document.createElement('div');
+    var item = state.parcels.truck[i];
+    slot.className = 'slot' + (item ? ' full' : '');
+    if (item) { slot.textContent = item.icon; slot.style.background = item.color; }
+    cargo.appendChild(slot);
+  }
+  del.textContent = '';
+  for (var d = 0; d < Math.min(state.parcels.delivered, DELIVERED_CAP); d++) {
+    var t = document.createElement('span'); t.textContent = '✅'; del.appendChild(t);
+  }
+}
+function initParcels() { fillBelt(); renderParcels(); }
+function flashScanner() {
+  var l = document.getElementById('scan-light');
+  if (!l) return;
+  l.classList.add('go');
+  setTimeout(function(){ l.classList.remove('go'); }, 350);
+  var belt = document.getElementById('belt');
+  if (belt && !state.settings.calm) { belt.classList.remove('moving'); void belt.offsetWidth; belt.classList.add('moving'); }
+}
+// One tap = one parcel scanned and loaded. A full truck is sent by that same tap.
+function loadParcel(id, seed) {
+  var P = state.parcels;
+  if (P.sending) return false;
+  fillBelt();
+  var idx = 0;
+  if (id) { idx = P.belt.findIndex(function(p){ return p.id === id; }); if (idx < 0) return false; }
+  var parcel = P.belt.splice(idx, 1)[0];
+  if (seed) { var k = newParcel(seed); parcel.icon = k.icon; parcel.color = k.color; }
+  P.truck.push(parcel);
+  fillBelt();
+  flashScanner();
+  sound.play('tick');
+  setTimeout(function(){ sound.play('sparkle'); }, 90);
+  renderParcels();
+  if (P.truck.length >= TRUCK_SIZE) sendTruck();
+  return true;
+}
+function sendTruck() {
+  var P = state.parcels;
+  P.sending = true;
+  var truck = document.getElementById('truck');
+  var finish = function() {
+    P.truck = [];
+    P.delivered++;
+    P.sending = false;
+    renderParcels();
+    if (truck) { truck.classList.remove('away'); if (!state.settings.calm) { truck.classList.remove('arrive'); void truck.offsetWidth; truck.classList.add('arrive'); } }
+    celebrateWork();
+  };
+  sound.play('whir');
+  if (state.settings.calm || !truck) { timers.jobs.push(setTimeout(finish, 150)); return; }
+  timers.jobs.push(setTimeout(function(){ truck.classList.add('away'); }, 250));
+  timers.jobs.push(setTimeout(finish, 1450));
+}
+
 // ===== CALL (meet) =====
 var FAMILY_RESPONSES = ['👏','❤️','😊','🎉','👍'];
 function showTileReaction(tile, emoji) {
@@ -1398,6 +1557,7 @@ function idleTargetSelector() {
   if (state.world === 'terminal') return '.term-card';
   if (state.world === 'call') return '.react-btn';
   if (state.world === 'draw') return '#draw-tools .pot.on';
+  if (state.world === 'parcels') return '.parcel';
   return '#btn-bold';
 }
 function scheduleIdleCue() {
@@ -1564,6 +1724,9 @@ function resetSession() {
   state.terminal = { jobs:[], seq:0 };
   state.meet = { muted:false, camOff:false, hand:false, sharing:false, responder:0 };
   state.draw = { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] };
+  state.parcels = { belt:[], truck:[], delivered:0, seq:0, sending:false };
+  var tr = document.getElementById('truck'); if (tr) tr.classList.remove('away','arrive');
+  if (state.world === 'parcels') initParcels(); else renderParcels();
   drawStrokes = {};
   clearDrawCanvas(); renderGallery(false); syncDrawTools();
   state.session.celebrated = false;
@@ -1660,6 +1823,11 @@ function dispatch(action, el, e) {
     case 'draw-open':
       openDrawing(parseInt(el.dataset.index, 10));
       sound.play('whir');
+      break;
+
+    case 'parcel':
+      if (loadParcel(parseInt(el.dataset.id, 10))) sparkleBurst(x, y, 3);
+      else { sound.play('nudge'); sparkleBurst(x, y, 1); }   // truck is on the road: still a reply
       break;
 
     case 'run-job': {
@@ -1827,6 +1995,10 @@ function flushBurst() {
     var input = document.getElementById('term-input');
     if (input) input.value = '';
     startJob(pickJob(b.text || String(b.keys)));   // always succeeds; no failure path
+    return;
+  }
+  if (b.world === 'parcels') {
+    if (!loadParcel(0, b.text || String(b.keys))) sound.play('nudge');
     return;
   }
   if (b.world === 'draw') {

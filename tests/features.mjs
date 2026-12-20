@@ -62,3 +62,22 @@ export async function runLock({ boot, key, click, $, wait, ok }) {
   w.document.dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true }));
   ok(asked === 1, 'after a grown-up leaves, full screen stays off');
 }
+
+export async function runParcels({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-parcels'));
+  ok(w.document.querySelectorAll('.parcel').length === 4, 'the belt shows four parcels');
+  click(w, $(w, '.parcel'));
+  ok(w.document.querySelectorAll('.slot.full').length === 1, 'a tapped parcel is loaded on the truck');
+  ok(w.document.querySelectorAll('.parcel').length === 4, 'the belt refills');
+  'asdfgh'.split('').forEach(k => key(w, k)); await wait(350);
+  ok(w.document.querySelectorAll('.slot.full').length === 2, 'a keyboard smash loads exactly one parcel');
+  for (let i = 0; i < 4; i++) click(w, $(w, '.parcel'));
+  ok(w.eval('state.parcels.sending') === true, 'a full truck drives off');
+  click(w, $(w, '.parcel'));
+  ok(w.eval('state.parcels.truck.length') === 6, 'no loading while the truck is away');
+  await wait(1600);
+  ok(w.document.querySelectorAll('#delivered span').length === 1 && w.document.querySelectorAll('.slot.full').length === 0, 'a sent truck leaves a tick and an empty truck comes back');
+  ok(w.eval('state.session.celebrated') === true, 'a delivery counts as finished work');
+}
