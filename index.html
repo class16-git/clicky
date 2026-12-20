@@ -382,7 +382,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4fc3f7;outli
   box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 0 rgba(0,0,0,.04);padding:22px 28px 22px 64px;
   background-image:linear-gradient(90deg,transparent 46px,#fca5a5 46px,#fca5a5 48px,transparent 48px),
     linear-gradient(transparent calc(1.8em - 1px),#dbe7f3 calc(1.8em - 1px));
-  background-size:100% 100%,100% 1.8em;background-attachment:local;background-position:0 0,0 22px}
+  background-size:100% 100%,100% 1.8em;background-attachment:local;background-position:0 0,0 calc(22px - .35em)}
 #paper-world .docs-hint{bottom:26px;right:max(26px,calc(50% - 414px));font-size:16px;font-weight:700;color:#64748b;
   background:#f8fafc;border-color:#e2e8f0;padding:6px 12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 body.theme-space #paper-world{background:#0f0a2b}
@@ -392,10 +392,10 @@ body.theme-space #paper-world .docs-write{background-color:#1d1749;
     linear-gradient(transparent calc(1.8em - 1px),#2c2470 calc(1.8em - 1px))}
 
 /* Draw: the paper sits on an easel */
-#draw-world{background:repeating-linear-gradient(90deg,#e7d3b0 0 26px,#e2cca6 26px 52px)}
-.draw-tools,.draw-gallery{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.draw-stage{padding:14px}
-#draw-canvas{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:14px;
+body #draw-world{background:repeating-linear-gradient(90deg,#e7d3b0 0 26px,#e2cca6 26px 52px)}
+#draw-world .draw-tools,#draw-world .draw-gallery{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#draw-world .draw-stage{padding:14px}
+#draw-world #draw-canvas{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:14px;
   box-shadow:0 12px 30px rgba(80,50,10,.28),0 0 0 6px #fff}
 .pot.eraser{background:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;border-color:#e5e7eb}
 
@@ -419,10 +419,12 @@ body.theme-space #paper-world .docs-write{background-color:#1d1749;
 .flying-parcel{position:fixed;z-index:400;border-radius:10px;display:flex;align-items:center;justify-content:center;
   pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,-.2,.5,1.2),width .45s,height .45s}
 body.theme-space .dock-zone{background:#1f1b3a}
+body #parcels-world{background:linear-gradient(#93d5fb 0%,#dff3ff 62%,#a7e3a1 62%,#7fcf78 100%)}
+body.theme-space #parcels-world{background:linear-gradient(#1d1749 0%,#140f33 62%,#14532d 62%,#0f3d22 100%)}
 
 /* Call: friendlier tiles, a green LIVE pill, round controls */
 #call-world{background:radial-gradient(ellipse at 50% 0%,#2a2a52 0%,#15152b 70%)}
-.meet-grid{max-width:980px;width:100%;margin:0 auto}
+#call-world .meet-grid{max-width:min(900px,calc((100vh - 300px) * 1.3));width:100%;margin:0 auto;grid-template-columns:repeat(2,minmax(0,1fr))}
 .meet-tile{border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 #tile-0{background:linear-gradient(145deg,#ff8a80,#ff6b9a)}
 #tile-1{background:linear-gradient(145deg,#4ecdc4,#3b82f6)}
@@ -435,9 +437,9 @@ body.theme-space .dock-zone{background:#1f1b3a}
 .meet-tile.speaking{box-shadow:0 0 0 4px #4ade80,0 8px 22px rgba(0,0,0,.35)}
 .meet-tile.speaking .meet-avatar{animation:talk .3s ease-in-out 4 alternate}
 @keyframes talk{from{transform:scale(1)}to{transform:scale(1.08)}}
-.live-badge{background:#16a34a;border-radius:20px;padding:5px 12px;font-size:12px;z-index:3;
+#call-world .live-badge{background:#16a34a;border-radius:20px;padding:5px 12px;font-size:12px;z-index:3;
   box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.meet-controls{background:transparent;border-top:none;padding:10px}
+#call-world .meet-controls{background:transparent;border-top:none;padding:10px}
 .meet-controls .meet-btn{width:62px;height:62px;font-size:26px;background:#2f2f4d;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .meet-reactions{background:rgba(255,255,255,.06);border-radius:30px;margin:0 auto 10px;padding:6px 12px;width:fit-content;max-width:calc(100% - 20px)}
 .react-btn{border-radius:50%;background:rgba(255,255,255,.08)}
@@ -450,6 +452,7 @@ body.theme-space .dock-zone{background:#1f1b3a}
   .sky-cloud{display:none}
 }
 @media (max-height:560px){
+  #call-world .meet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .meet-avatar{width:52px;height:52px;font-size:32px}
   .meet-controls .meet-btn{width:52px;height:52px}
 }
