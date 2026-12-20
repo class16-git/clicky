@@ -96,3 +96,23 @@ export async function runPolish({ boot, key, click, $, wait, ok }) {
   await wait(600);
   ok(!!$(w, '#tile-0 .tile-reaction'), 'the colleague reacts back');
 }
+
+export async function runHacker({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-terminal'));
+  ok(w.document.querySelectorAll('.hk-key').length === 8, 'the hacker console has eight command keys');
+  ok($(w, '#terminal-world').classList.contains('active') && w.getComputedStyle($(w, '#terminal-world')).position === 'absolute', 'the console fills the whole screen (no white gap)');
+  w.eval('state.settings.calm = true');
+  const keys = w.document.querySelectorAll('.hk-key');
+  for (let i = 0; i < 3; i++) click(w, keys[i]);
+  click(w, keys[3]);
+  ok(w.eval('hk.queue.length') <= 3, 'taps queue up to three commands, no pile-up');
+  await wait(400);
+  for (let i = 0; i < 4; i++) { click(w, keys[i]); await wait(100); }
+  await wait(1500);
+  ok(w.eval('state.terminal.missionsDone') >= 1, 'five commands finish a mission');
+  ok(w.eval('state.session.celebrated') === true, 'a finished mission counts as finished work');
+  ok(w.document.querySelectorAll('.hk-line').length <= 80, 'the console keeps a bounded number of lines');
+  ok(w.eval('timers.jobs.length') < 10, 'finished console timers are released');
+}

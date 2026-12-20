@@ -150,63 +150,69 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 .docs-write.sz-2{font-size:26px}
 .docs-write.sz-3{font-size:36px}
 
-/* === TERMINAL WORLD === */
-#terminal-world{
-  background:#0a0a0a;font-family:'Courier New',Courier,monospace;position:relative;
-}
-.term-grid{
-  position:absolute;inset:0;background-image:
-    linear-gradient(rgba(0,255,0,.04) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(0,255,0,.04) 1px,transparent 1px);
-  background-size:40px 40px;pointer-events:none;
-}
-.term-scanlines{
-  position:absolute;inset:0;background:repeating-linear-gradient(
-    0deg,rgba(0,0,0,.15) 0px,rgba(0,0,0,.15) 1px,transparent 1px,transparent 2px
-  );pointer-events:none;
-}
-.term-header{
-  display:flex;align-items:center;gap:8px;padding:10px 14px;
-  background:#111;border-bottom:1px solid #1a1a1a;flex-shrink:0;
-}
-.term-dots{display:flex;gap:6px}
-.term-logo{font-size:48px;text-align:center;padding:20px 0 10px;color:#0f0}
-.term-prompt{color:#0f0;font-size:16px;padding:8px 16px;text-align:center;
-  text-shadow:0 0 8px #0f0}
-.term-cards{
-  display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;justify-content:center;
-}
-.term-card{
-  background:#0f0;font-size:10px;color:#00230a;font-weight:700;padding:8px 10px;
-  border-radius:16px;cursor:pointer;min-height:72px;min-width:72px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  border:3px solid rgba(0,0,0,.25);transition:transform .12s;
-}
-.term-card:active{transform:scale(.94)}
-.term-card-icon{font-size:34px;line-height:1}     /* icon dominant, word secondary */
-.term-card-word{font-size:10px;opacity:.75;max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.term-input-area{padding:12px 16px;display:flex;flex-direction:column;min-height:0}
-.term-display{
-  background:#050505;border:1px solid #1a1a1a;border-radius:8px;padding:10px;
-  flex:1;min-height:120px;max-height:34vh;overflow-y:auto;color:#0f0;font-size:13px;
-  line-height:1.6;margin-bottom:10px;text-shadow:0 0 4px rgba(0,255,0,.5);
-  display:flex;flex-direction:column;gap:8px;
-}
-#terminal-world{display:none}
+/* === TERMINAL WORLD: LITTLE HACKER CONSOLE === */
+#terminal-world{background:radial-gradient(ellipse at 50% 40%,#04140a 0%,#010603 70%,#000 100%);
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;color:#39ff6a}
 #terminal-world.active{display:flex;flex-direction:column}
-.term-cards{min-height:0;overflow-y:auto}
-/* persistent job rows */
-.job-row{
-  display:flex;align-items:center;gap:10px;background:#0d150d;border:1px solid #143014;
-  border-radius:10px;padding:10px 12px;flex-shrink:0;
+#hk-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.0;transition:opacity .4s}
+#hk-rain.on{opacity:.55}
+.hk-top{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-shrink:0;
+  border-bottom:1px solid rgba(57,255,106,.25);background:rgba(0,20,8,.7)}
+.hk-led{width:12px;height:12px;border-radius:50%;background:#39ff6a;box-shadow:0 0 10px #39ff6a;flex-shrink:0}
+.hk-led.busy{animation:hkBlink .3s steps(2) infinite}
+.hk-title{font-weight:700;letter-spacing:2px;font-size:15px;text-shadow:0 0 8px rgba(57,255,106,.8);white-space:nowrap}
+.hk-mission{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:22px}
+.hk-mission-name{font-size:12px;letter-spacing:1px;opacity:.8}
+.hk-steps{display:flex;gap:4px}
+.hk-step{width:30px;height:30px;border-radius:8px;border:1px solid rgba(57,255,106,.35);display:flex;
+  align-items:center;justify-content:center;font-size:16px;background:rgba(57,255,106,.06);transition:all .25s}
+.hk-step.done{background:#39ff6a;border-color:#39ff6a;box-shadow:0 0 12px rgba(57,255,106,.7);transform:scale(1.08)}
+.hk-screen{position:relative;flex:1;min-height:120px;overflow-y:auto;padding:14px 18px 10px;font-size:17px;line-height:1.5;
+  text-shadow:0 0 6px rgba(57,255,106,.55);scrollbar-width:none}
+.hk-screen::-webkit-scrollbar{display:none}
+.hk-screen::after{content:'';position:fixed;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.hk-line{white-space:pre-wrap;word-break:break-word}
+.hk-line.cmd{color:#b6ffca}
+.hk-line.cmd .ps{color:#39ff6a;opacity:.75}
+.hk-line.ok{color:#fff36b;text-shadow:0 0 8px rgba(255,243,107,.6)}
+.hk-line.dim{opacity:.7}
+.hk-line.big{font-size:26px;font-weight:800;letter-spacing:3px}
+.hk-prompt{white-space:pre-wrap;word-break:break-word;color:#b6ffca}
+.hk-prompt .ps{color:#39ff6a;opacity:.75}
+.hk-cursor{display:inline-block;width:.62em;background:#39ff6a;color:transparent;animation:hkBlink 1s steps(2) infinite;
+  box-shadow:0 0 8px #39ff6a;margin-left:1px}
+@keyframes hkBlink{0%{opacity:1}100%{opacity:0}}
+.hk-pad{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;
+  padding:12px 14px;flex-shrink:0;border-top:1px solid rgba(57,255,106,.25);background:rgba(0,14,6,.85);
+  max-width:980px;width:100%;margin:0 auto}
+.hk-key{min-height:74px;border-radius:14px;border:2px solid rgba(57,255,106,.55);background:rgba(57,255,106,.07);
+  color:#b6ffca;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-family:inherit;box-shadow:inset 0 0 14px rgba(57,255,106,.12);transition:transform .1s,background .15s,box-shadow .15s}
+.hk-key .k-icon{font-size:30px;line-height:1}
+.hk-key .k-word{font-size:12px;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 6px rgba(57,255,106,.6)}
+.hk-key:active,.hk-key.hit{background:rgba(57,255,106,.28);box-shadow:0 0 18px rgba(57,255,106,.55),inset 0 0 14px rgba(57,255,106,.3);transform:scale(.94)}
+#hk-granted{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+  text-align:center;font-weight:900;letter-spacing:4px;font-size:clamp(28px,7vw,64px);line-height:1.1;color:#39ff6a;
+  text-shadow:0 0 18px #39ff6a,0 0 40px rgba(57,255,106,.6);padding:18px 28px;border:3px solid #39ff6a;border-radius:18px;
+  background:rgba(0,10,4,.85);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);z-index:5}
+#hk-granted.on{opacity:1;transform:translate(-50%,-50%) scale(1);animation:hkGlitch .5s steps(3) 2}
+#hk-granted .g-icon{display:block;font-size:.9em;margin-bottom:6px}
+@keyframes hkGlitch{0%{text-shadow:2px 0 #ff3cac,-2px 0 #2bd2ff}50%{text-shadow:-3px 0 #ff3cac,3px 0 #2bd2ff}100%{text-shadow:0 0 18px #39ff6a}}
+@media (max-width:600px){
+  .hk-title{font-size:12px;letter-spacing:1px}
+  .hk-mission-name{display:none}
+  .hk-step{width:24px;height:24px;font-size:13px}
+  .hk-screen{font-size:14px;padding:10px 12px}
+  .hk-pad{grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+  .hk-key{min-height:64px}
+  .hk-key .k-icon{font-size:26px}
 }
-.job-icon{font-size:24px;line-height:1;flex-shrink:0}
-.job-body{flex:1;min-width:0}
-.job-label{font-size:13px;color:#9cff9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.job-bar{height:8px;border-radius:4px;background:#12240f;margin-top:6px;overflow:hidden}
-.job-fill{height:100%;width:0%;background:linear-gradient(90deg,#0f0,#9cff9c);transition:width .45s linear}
-.job-status{font-size:20px;flex-shrink:0;width:26px;text-align:center}
-.job-row.done{border-color:#0f0;box-shadow:0 0 10px rgba(0,255,0,.18)}
+@media (max-height:560px){
+  .hk-key{min-height:56px}
+  .hk-key .k-word{display:none}
+  .hk-pad{grid-template-columns:repeat(8,1fr)}
+}
 
 /* === CALL EXTRAS === */
 .meet-tile.self{box-shadow:0 0 0 2px #4fc3f7}
@@ -372,13 +378,7 @@ body.theme-space .docs-write{color:#f0edff}
 body.theme-space .docs-hint{background:#241c5c;border-color:#3a2f8a;color:#b9b0ff}
 body.theme-space #call-world{background:#0f0a2b}
 body.theme-space .meet-tile{background:#1d1749}
-#term-input{
-  width:100%;background:#111;border:1px solid #1a1a1a;color:#0f0;
-  padding:10px 14px;border-radius:8px;font-size:18px;outline:none;
-  min-height:56px;
-  font-family:'Courier New',Courier,monospace;text-shadow:0 0 4px rgba(0,255,0,.5);
-}
-#term-input::placeholder{color:#333}
+
 
 /* === DRAW WORLD === */
 #draw-world{background:#fffdf8;display:none;flex-direction:column}
@@ -528,12 +528,11 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 }
 
 /* === TOUCH TARGET BASELINE (>=52px, >=8px separation) === */
-.chrome-tab,.bar-btn,.meet-btn,.react-btn,.term-card,.docs-btn,.pill{min-height:52px;min-width:52px}
+.chrome-tab,.bar-btn,.meet-btn,.react-btn,.docs-btn,.pill{min-height:52px;min-width:52px}
 .docs-toolbar{gap:10px}
 .chrome-dock{gap:10px;padding:8px}
 .meet-controls{gap:12px}
 .meet-reactions{gap:10px}
-.term-cards{gap:12px}
 .home-pills{gap:12px}
 .react-btn{font-size:30px}
 
@@ -547,18 +546,13 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   .chrome-tab{padding:0 8px;min-width:52px}
   .meet-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
   .meet-avatar{font-size:34px}
-  .term-logo{font-size:32px;padding:10px 0 4px}
-  .term-card{font-size:12px;padding:8px 12px}
   .docs-write{padding:14px}
 }
 @media (min-width:768px){            /* tablet */
   .meet-grid{grid-template-columns:repeat(3,1fr)}
   .docs-btn{min-height:60px;min-width:60px;font-size:22px}
-  .term-cards{gap:14px}
 }
 @media (orientation:landscape) and (max-height:560px){   /* landscape */
-  .term-logo{display:none}
-  .term-prompt{padding:4px 16px;font-size:14px}
   .meet-grid{grid-template-columns:repeat(4,1fr);gap:8px;padding:8px}
   .meet-tile{aspect-ratio:auto;min-height:88px}
   .home-kbd{font-size:44px;margin:0}
@@ -566,7 +560,6 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 @media (max-height:480px){           /* short screens */
   .chrome-top{min-height:60px}
   .docs-toolbar{padding:6px 10px}
-  .term-display{max-height:26vh;min-height:88px}
   .meet-controls{padding:8px}
   .home-btn{min-height:56px;padding:12px 28px}
   .home-kbd{font-size:40px;margin:0}
@@ -641,17 +634,24 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <div class="docs-hint">✏️</div>
     </div>
 
-    <!-- ===== TERMINAL WORLD ===== -->
+    <!-- ===== TERMINAL WORLD: LITTLE HACKER CONSOLE ===== -->
     <div id="terminal-world" class="world">
-      <div class="term-grid"></div>
-      <div class="term-scanlines"></div>
-      <div class="term-logo">💻</div>
-      <div class="term-prompt">root@clickety:~$</div>
-      <div class="term-cards" id="term-cards"></div>
-      <div class="term-input-area">
-        <div class="term-display" id="term-display"></div>
-        <input id="term-input" type="text" aria-label="Terminal input" placeholder="⌨️" autocomplete="off" spellcheck="false">
+      <canvas id="hk-rain" aria-hidden="true"></canvas>
+      <div class="hk-top">
+        <span class="hk-led" id="hk-led"></span>
+        <span class="hk-title">CLICKETY-OS</span>
+        <div class="hk-mission" aria-label="Mission">
+          <span id="hk-mission-icon">🏰</span>
+          <span class="hk-mission-name" id="hk-mission-name">MAINFRAME</span>
+          <span class="hk-steps" id="hk-steps"></span>
+        </div>
       </div>
+      <div class="hk-screen" id="hk-screen">
+        <div id="hk-lines"></div>
+        <div class="hk-prompt"><span class="ps">kid@clickety:~$ </span><span id="hk-typed"></span><span class="hk-cursor">_</span></div>
+      </div>
+      <div class="hk-pad" id="hk-pad"></div>
+      <div id="hk-granted" aria-live="polite"></div>
     </div>
 
     <!-- ===== DRAW WORLD ===== -->
@@ -888,7 +888,7 @@ var state = {
   world: 'paper',
   theme: 'daylight',
   docs:     { bold:false, italic:false, color:null, size:1, chars:0 },
-  terminal: { jobs:[], seq:0 },
+  terminal: { lines:0, runs:0, step:0, mission:0, missionsDone:0 },
   meet:     { muted:false, camOff:false, hand:false, sharing:false, responder:0 },
   parcels:  { belt:[], truck:[], delivered:0, seq:0, sending:false },
   draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
@@ -1146,116 +1146,239 @@ function backspaceDocs(n) {
   caretToEnd();
 }
 
-// ===== TERMINAL: STATE-DRIVEN JOB ROWS =====
-var JOB_CAP = 6;
-// Benign, constructive pretend-work; colour + icon make cards tellable apart without reading.
-var JOB_KINDS = [
-  {icon:'🏓', label:'ping',    color:'#7dd3fc'},
-  {icon:'🚀', label:'deploy',  color:'#fca5a5'},
-  {icon:'💾', label:'backup',  color:'#c4b5fd'},
-  {icon:'🔍', label:'scan',    color:'#fcd34d'},
-  {icon:'🧹', label:'tidy',    color:'#86efac'},
-  {icon:'🎨', label:'paint',   color:'#f9a8d4'},
-  {icon:'🧱', label:'build',   color:'#fdba74'},
-  {icon:'🌈', label:'colour',  color:'#a5f3fc'},
-  {icon:'📦', label:'pack',    color:'#d9f99d'},
-  {icon:'📊', label:'chart',   color:'#93c5fd'},
-  {icon:'🔌', label:'connect', color:'#fda4af'},
-  {icon:'🧮', label:'count',   color:'#bef264'}
+// ===== TERMINAL: LITTLE HACKER CONSOLE =====
+// Every tap (or keyboard burst) types one pretend command, streams its output line
+// by line and opens one lock of the current mission. Nothing can fail.
+var HK_THINGS = ['3 aliens 👽','a lost kitten 🐱','gold coins 🪙','a dinosaur 🦖','2 shooting stars 🌠','a pizza 🍕','a sleepy owl 🦉'];
+var HK_MSGS = ['you are a star','snack time','hello world','high five','you did it'];
+var HK_CMDS = [
+  {icon:'🔍', word:'scan',     cmd:'scan --deep sector-7',  out:['scanning sector 7 ...','%','found: {thing}','✓ SCAN COMPLETE']},
+  {icon:'💻', word:'hack',     cmd:'hack mainframe',         out:['bypassing firewall ...','%','password: ********','✓ ACCESS OK']},
+  {icon:'🔐', word:'decode',   cmd:'decode secret.msg',      out:['01001000 01101001 00100001','%','message: "{msg}"','✓ DECODED']},
+  {icon:'📡', word:'ping',     cmd:'ping moon.base',         out:['64 bytes from moon.base: time=4ms','64 bytes from moon.base: time=3ms','✓ PONG 🌕']},
+  {icon:'💾', word:'download', cmd:'download cookies.zip',   out:['%','🍪🍪🍪 x 1000 saved','✓ DOWNLOAD DONE']},
+  {icon:'🚀', word:'launch',   cmd:'launch rocket --now',    out:['3 ...','2 ...','1 ...','✓ LIFT OFF 🚀']},
+  {icon:'🤖', word:'robot',    cmd:'wake robot.exe',         out:['beep ... boop ...','%','🤖 says: hello friend','✓ ROBOT ONLINE']},
+  {icon:'🟩', word:'matrix',   cmd:'matrix --rain',          out:['~RAIN~','wake up, little hacker ...','✓ MATRIX ON']}
 ];
-function pickJob(seed) {
+var HK_MISSIONS = [
+  {icon:'🏰', name:'MAINFRAME', banner:'ACCESS GRANTED'},
+  {icon:'🚀', name:'ROCKET',    banner:'LIFT OFF!'},
+  {icon:'🤖', name:'ROBOT',     banner:'ROBOT ONLINE'},
+  {icon:'💎', name:'TREASURE',  banner:'TREASURE FOUND'},
+  {icon:'🛰️', name:'SATELLITE', banner:'SIGNAL LOCKED'}
+];
+var HK_STEPS = 5, HK_LINE_CAP = 80, HK_QUEUE_CAP = 3;
+var hk = { queue:[], busy:false, rainUntil:0 };
+
+function hkPick(seed) {
   if (seed) {
     var h = 0;
     for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-    return JOB_KINDS[h % JOB_KINDS.length];
+    return HK_CMDS[h % HK_CMDS.length];
   }
-  return JOB_KINDS[Math.floor(Math.random() * JOB_KINDS.length)];
+  return HK_CMDS[Math.floor(Math.random() * HK_CMDS.length)];
 }
+function hkFill(t) {
+  return t.replace('{thing}', HK_THINGS[Math.floor(Math.random() * HK_THINGS.length)])
+          .replace('{msg}', HK_MSGS[Math.floor(Math.random() * HK_MSGS.length)]);
+}
+function hkScroll() { var sc = document.getElementById('hk-screen'); if (sc) sc.scrollTop = sc.scrollHeight; }
+function hkAddLine(text, cls) {
+  var box = document.getElementById('hk-lines');
+  if (!box) return null;
+  var d = document.createElement('div');
+  d.className = 'hk-line' + (cls ? ' ' + cls : '');
+  d.textContent = text;                            // textContent only
+  box.appendChild(d);
+  while (box.children.length > HK_LINE_CAP) box.removeChild(box.firstChild);
+  state.terminal.lines++;
+  hkScroll();
+  return d;
+}
+function hkCmdLine(text) {
+  var d = hkAddLine('', 'cmd');
+  if (!d) return;
+  var ps = document.createElement('span'); ps.className = 'ps'; ps.textContent = 'kid@clickety:~$ ';
+  d.appendChild(ps); d.appendChild(document.createTextNode(text));
+}
+function renderMission() {
+  var m = HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length];
+  var ic = document.getElementById('hk-mission-icon'), nm = document.getElementById('hk-mission-name');
+  var st = document.getElementById('hk-steps');
+  if (ic) ic.textContent = m.icon;
+  if (nm) nm.textContent = m.name;
+  if (!st) return;
+  st.textContent = '';
+  for (var i = 0; i < HK_STEPS; i++) {
+    var b = document.createElement('span');
+    var done = i < state.terminal.step;
+    b.className = 'hk-step' + (done ? ' done' : '');
+    b.textContent = done ? '🔓' : '🔒';
+    st.appendChild(b);
+  }
+}
+function hkLater(fn, ms) {
+  var id = setTimeout(function() {
+    var k = timers.jobs.indexOf(id); if (k >= 0) timers.jobs.splice(k, 1);
+    fn();
+  }, ms);
+  timers.jobs.push(id);
+}
+function hkFast() { return state.settings.calm; }
 
-function buildJobRow(job) {
-  var row = document.createElement('div');
-  row.className = 'job-row';
-  row.dataset.jobId = String(job.id);
-  var icon = document.createElement('div');
-  icon.className = 'job-icon'; icon.textContent = job.icon;
-  var body = document.createElement('div');
-  body.className = 'job-body';
-  var label = document.createElement('div');
-  label.className = 'job-label';
-  label.textContent = job.label;                  // textContent only - never innerHTML
-  var bar = document.createElement('div');
-  bar.className = 'job-bar';
-  var fill = document.createElement('div');
-  fill.className = 'job-fill';
-  bar.appendChild(fill);
-  body.appendChild(label); body.appendChild(bar);
-  var status = document.createElement('div');
-  status.className = 'job-status';
-  row.appendChild(icon); row.appendChild(body); row.appendChild(status);
-  return row;
+// Type text into the prompt one character at a time, then call done().
+function hkType(text, done) {
+  var t = document.getElementById('hk-typed');
+  if (!t) { done(); return; }
+  if (hkFast()) { t.textContent = ''; done(); return; }
+  var n = 0;
+  (function step() {
+    n++;
+    t.textContent = text.slice(0, n);
+    hkScroll();
+    if (n % 2 === 0) sound.play('tick');
+    if (n < text.length) hkLater(step, 45);
+    else hkLater(function(){ t.textContent = ''; done(); }, 140);
+  })();
 }
-// Rows are a pure function of state.terminal.jobs.
-function renderJobs() {
-  var display = document.getElementById('term-display');
-  if (!display) return;
-  var jobs = state.terminal.jobs;
-  Array.prototype.slice.call(display.children).forEach(function(row) {
-    var keep = jobs.some(function(j){ return String(j.id) === row.dataset.jobId; });
-    if (!keep) row.remove();
-  });
-  jobs.forEach(function(job) {
-    var row = display.querySelector('[data-job-id="' + job.id + '"]');
-    if (!row) { row = buildJobRow(job); display.appendChild(row); }
-    row.classList.toggle('done', job.status === 'done');
-    row.querySelector('.job-icon').textContent = job.icon;
-    row.querySelector('.job-label').textContent = job.label;
-    row.querySelector('.job-fill').style.width = Math.round(job.progress * 100) + '%';
-    row.querySelector('.job-status').textContent = job.status === 'done' ? '✅' : '⏳';
-  });
-  display.scrollTop = display.scrollHeight;
+// Stream output lines: plain lines type fast, '%' is a progress bar, '~RAIN~' is matrix rain.
+function hkStream(lines, done) {
+  var k = 0;
+  (function next() {
+    if (k >= lines.length) { done(); return; }
+    var line = lines[k++];
+    if (line === '%') {
+      var bar = hkAddLine('', 'dim');
+      var p = 0;
+      (function tick() {
+        p = Math.min(12, p + (hkFast() ? 12 : 1 + Math.floor(Math.random() * 2)));
+        if (bar) bar.textContent = '[' + '█'.repeat(p) + '░'.repeat(12 - p) + '] ' + Math.round(p / 12 * 100) + '%';
+        if (p < 12) hkLater(tick, 70); else hkLater(next, 120);
+      })();
+      return;
+    }
+    if (line === '~RAIN~') { hkRain(1800); hkLater(next, hkFast() ? 0 : 700); return; }
+    var ok = line.indexOf('✓') === 0;
+    var d = hkAddLine('', ok ? 'ok' : '');
+    if (!d) { next(); return; }
+    if (hkFast()) { d.textContent = line; next(); return; }
+    var chars = Array.from(line), n = 0;
+    (function typeOut() {
+      n = Math.min(chars.length, n + 3);
+      d.textContent = chars.slice(0, n).join('');
+      if (n < chars.length) hkLater(typeOut, 16);
+      else { if (ok) sound.play('done'); hkLater(next, ok ? 120 : 220); }
+    })();
+  })();
 }
-
-function startJob(kind) {
-  kind = kind || pickJob();
-  var job = {
-    id: ++state.terminal.seq,
-    kind: kind.label,
-    icon: kind.icon,
-    label: kind.label,
-    status: 'running',
-    progress: 0
+function hkRun(cmdObj, typedText) {
+  if (hk.queue.length >= HK_QUEUE_CAP) { sound.play('nudge'); return false; }
+  hk.queue.push({ c: cmdObj, typed: typedText });
+  if (!hk.busy) hkNext();
+  return true;
+}
+function hkNext() {
+  var job = hk.queue.shift();
+  var led = document.getElementById('hk-led');
+  if (!job) { hk.busy = false; if (led) led.classList.remove('busy'); return; }
+  hk.busy = true;
+  if (led) led.classList.add('busy');
+  var text = job.typed || job.c.cmd;
+  sound.play('whir');
+  hkType(text, function() {
+    hkCmdLine(text);
+    hkStream(job.c.out.map(hkFill), function() {
+      state.terminal.runs++;
+      state.terminal.step++;
+      renderMission();
+      if (state.terminal.step >= HK_STEPS) hkMissionDone(function(){ hkNext(); });
+      else hkNext();
+    });
+  });
+}
+function hkMissionDone(after) {
+  var m = HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length];
+  var g = document.getElementById('hk-granted');
+  hkAddLine('*** ' + m.banner + ' ***', 'ok big');
+  if (g) {
+    g.textContent = '';
+    var ic = document.createElement('span'); ic.className = 'g-icon'; ic.textContent = m.icon;
+    g.appendChild(ic); g.appendChild(document.createTextNode(m.banner));
+    g.classList.add('on');
+  }
+  hkRain(2200);
+  celebrateWork();
+  state.terminal.missionsDone++;
+  hkLater(function() {
+    if (g) g.classList.remove('on');
+    state.terminal.mission++;
+    state.terminal.step = 0;
+    renderMission();
+    hkAddLine('new mission: ' + HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].name + ' ' +
+              HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].icon, 'dim');
+    after();
+  }, hkFast() ? 600 : 2200);
+}
+// Matrix rain: only while a command or a finished mission asks for it.
+function hkRain(ms) {
+  if (state.settings.calm) return;
+  var c = document.getElementById('hk-rain');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  if (!ctx) return;
+  var w = c.clientWidth || 600, h = c.clientHeight || 400;
+  c.width = w; c.height = h;
+  var size = 16, cols = Math.ceil(w / size), drops = [];
+  for (var i = 0; i < cols; i++) drops.push(Math.random() * -20);
+  var glyphs = '01アイウエオカキクケコ0123456789ABCDEF★♥';
+  hk.rainUntil = Date.now() + ms;
+  c.classList.add('on');
+  var frame = function() {
+    if (Date.now() > hk.rainUntil || state.world !== 'terminal') {
+      c.classList.remove('on');
+      return;
+    }
+    ctx.fillStyle = 'rgba(0,8,3,.18)'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#39ff6a'; ctx.font = size + 'px monospace';
+    for (var j = 0; j < cols; j++) {
+      ctx.fillText(glyphs.charAt(Math.floor(Math.random() * glyphs.length)), j * size, drops[j] * size);
+      drops[j] = (drops[j] * size > h && Math.random() > .95) ? 0 : drops[j] + 1;
+    }
+    (window.requestAnimationFrame || function(f){ return setTimeout(f, 33); })(frame);
   };
-  state.terminal.jobs.push(job);
-  while (state.terminal.jobs.length > JOB_CAP) state.terminal.jobs.shift();
-  renderJobs();
-  sound.playAny(['whir','pop','bloop']);
-  timers.jobs.push(setTimeout(function(){ job.progress = 1; renderJobs(); }, 40));
-  timers.jobs.push(setTimeout(function() {
-    job.status = 'done';
-    job.progress = 1;
-    renderJobs();
-    celebrateWork();
-  }, state.settings.calm ? 150 : 900));
-  return job;
+  frame();
 }
-
 function initTerminal() {
-  var container = document.getElementById('term-cards');
-  if (!container || container.children.length > 0) return;
-  JOB_KINDS.slice(0, 8).forEach(function(kind, idx) {
-    var btn = document.createElement('button');
-    btn.className = 'term-card';
-    btn.dataset.action = 'run-job';
-    btn.dataset.kind = String(idx);               // runs exactly the job it displays
-    btn.style.background = kind.color;
-    btn.setAttribute('aria-label', kind.label);
-    var ic = document.createElement('span');
-    ic.className = 'term-card-icon'; ic.textContent = kind.icon;
-    var tx = document.createElement('span');
-    tx.className = 'term-card-word'; tx.textContent = kind.label;
-    btn.appendChild(ic); btn.appendChild(tx);
-    container.appendChild(btn);
-  });
+  var pad = document.getElementById('hk-pad');
+  if (pad && !pad.children.length) {
+    HK_CMDS.forEach(function(c, idx) {
+      var b = document.createElement('button');
+      b.className = 'hk-key';
+      b.dataset.action = 'run-job';
+      b.dataset.kind = String(idx);
+      b.setAttribute('aria-label', c.word);
+      var ic = document.createElement('span'); ic.className = 'k-icon'; ic.textContent = c.icon;
+      var tx = document.createElement('span'); tx.className = 'k-word'; tx.textContent = c.word;
+      b.appendChild(ic); b.appendChild(tx);
+      pad.appendChild(b);
+    });
+  }
+  var lines = document.getElementById('hk-lines');
+  if (lines && !lines.children.length) {
+    hkAddLine('CLICKETY-OS v2.0  ready', 'dim');
+    hkAddLine('mission: ' + HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].name + ' ' +
+              HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].icon + '  (tap a key)', 'dim');
+  }
+  renderMission();
+}
+function resetTerminal() {
+  hk.queue = []; hk.busy = false; hk.rainUntil = 0;
+  var lines = document.getElementById('hk-lines'); if (lines) lines.textContent = '';
+  var t = document.getElementById('hk-typed'); if (t) t.textContent = '';
+  var g = document.getElementById('hk-granted'); if (g) g.classList.remove('on');
+  var led = document.getElementById('hk-led'); if (led) led.classList.remove('busy');
+  if (state.world === 'terminal') initTerminal(); else renderMission();
 }
 
 // ===== DRAW: FINGER PAINTING THAT IS KEPT =====
@@ -1630,7 +1753,7 @@ function clearIdleCue() {
   document.querySelectorAll('.idle-cue').forEach(function(el){ el.classList.remove('idle-cue'); });
 }
 function idleTargetSelector() {
-  if (state.world === 'terminal') return '.term-card';
+  if (state.world === 'terminal') return '.hk-key';
   if (state.world === 'call') return '.react-btn';
   if (state.world === 'draw') return '#draw-tools .pot.on';
   if (state.world === 'parcels') return '.parcel';
@@ -1797,7 +1920,7 @@ function resetSession() {
   var area = docsArea();
   if (area) area.textContent = '';
   state.docs = { bold:false, italic:false, color:null, size:1, chars:0 };
-  state.terminal = { jobs:[], seq:0 };
+  state.terminal = { lines:0, runs:0, step:0, mission:0, missionsDone:0 };
   state.meet = { muted:false, camOff:false, hand:false, sharing:false, responder:0 };
   state.draw = { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] };
   state.parcels = { belt:[], truck:[], delivered:0, seq:0, sending:false };
@@ -1808,7 +1931,7 @@ function resetSession() {
   state.session.celebrated = false;
   document.querySelectorAll('.meet-tile.speaking').forEach(function(t){ t.classList.remove('speaking'); });
   clearIdleCue();
-  renderJobs();
+  resetTerminal();
   syncDocsButtons();
   syncMeet();
   updateShareView();
@@ -1926,9 +2049,11 @@ function dispatch(action, el, e) {
 
     case 'run-job': {
       var idx = parseInt(el.dataset.kind, 10);
-      var kind = JOB_KINDS[isNaN(idx) ? 0 : idx];
-      sparkleBurst(x, y, 4);
-      startJob(kind);
+      var cmdObj = HK_CMDS[isNaN(idx) ? 0 : idx];
+      if (hkRun(cmdObj)) {
+        sparkleBurst(x, y, 2);
+        el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); }, 180);
+      }
       break;
     }
 
@@ -2086,9 +2211,9 @@ function flushBurst() {
     return;
   }
   if (b.world === 'terminal') {
-    var input = document.getElementById('term-input');
-    if (input) input.value = '';
-    startJob(pickJob(b.text || String(b.keys)));   // always succeeds; no failure path
+    // her own letters become the command; the output is always a success
+    var typed = (b.text || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 24);
+    hkRun(hkPick(b.text || String(b.keys)), typed || null);
     return;
   }
   if (b.world === 'parcels') {
@@ -2254,7 +2379,7 @@ setupKeyboard();
 setupParentGesture();
 syncDocsButtons();
 syncMeet();
-renderJobs();
+renderMission();
 scheduleIdleCue();
 setupDraw();
 setupStickyFullscreen();
