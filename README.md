@@ -5,7 +5,9 @@
 A pretend work computer for toddlers (ages 2–5). No login, no reading, no onboarding —
 just open it and work.
 
-→ **Live:** [https://class16-git.github.io/clicky](https://class16-git.github.io/clicky)
+→ **Live:** [https://clicky.ichlasulamalsudarmi.com](https://clicky.ichlasulamalsudarmi.com) (Vercel project `clicky`; the GitHub Pages copy at class16-git.github.io/clicky stays as a fallback)
+
+Add it to an iPad or phone home screen and it opens full screen like an app, and works with no signal.
 
 ---
 
@@ -34,10 +36,19 @@ The pretend IT console. Eight job cards (colour, cables, backup, deploy…) and 
 keyboard both start real-looking jobs that show progress and then **finish with a ✅**.
 Finished jobs stay on screen — the work accumulates. There is no way to fail.
 
+### 🎨 Draw
+Finger painting. Eight big colour pots (one is a rainbow brush), three brush sizes and
+stickers. 🆕 keeps the finished drawing in a gallery strip and gives a clean page;
+tapping a drawing in the strip brings it back. Several fingers can paint at once.
+
+### 📦 Parcels
+Four parcels wait on a belt. A tap scans one (green light, beep) and loads it on the
+truck. Six parcels and the truck drives off, comes back empty, and leaves a ✅.
+
 ### 📹 Call
 A playful video call with four friendly colleagues (Momo, Kiki, Bubu and You). She can
-mute, cover the camera, raise her hand, send a reaction, and **share her Notes page into
-the call** so the others can see what she made. Reactions come from her first, then one
+mute, cover the camera, raise her hand, send a reaction, and **share her Notes page and her latest drawing into
+the call** so the others can see what she made. Tapping a colleague waves to them and they answer. Reactions come from her first, then one
 other person responds. (Names are invented - the product contains no real people.)
 
 ---
@@ -47,7 +58,7 @@ other person responds. (Names are invented - the product contains no real people
 | Input | What happens |
 |---|---|
 | **Any key, on the start screen** | Starts her work session immediately |
-| **A burst of keys** (~300ms) | **One** response — a typed word in Notes, one job in Terminal, one reaction in Call. Not a machine-gun of effects. |
+| **A burst of keys** (~300ms) | **One** response — a typed word in Notes, one job in Terminal, one sticker in Draw, one parcel in Parcels, one reaction in Call. Not a machine-gun of effects. |
 | **Any key, in any world** | Always produces something. Never "not found", never an error. |
 | Arrow / Escape / modifier keys | A small pleasant response — never nothing |
 
@@ -59,13 +70,21 @@ feel like doing something rather than watching something.
 ## 👨‍👩‍👧 For Parents
 
 ### Parent panel
-Opened **only** by an adult gesture — hold two fingers for 2 seconds, one in each top
-corner — or by pressing **Ctrl + Shift + P**. A single tap anywhere is never intercepted.
+Opened by the small 🔒 in the top bar, which first asks a grown-up sum (like 14 + 17 or
+6 × 8) on a keypad; three wrong answers go quietly back to the desk. Adults can also hold
+two fingers for 2 seconds, one in each top corner, or press **Ctrl + Shift + P**.
 
 Inside:
+- 🚪 Leave full screen
+
 - 🔊 Sound on/off and volume
 - 🌙 Calm mode (reduced motion, calmer feedback)
 - 📺 Fullscreen
+
+**Full screen stays on.** If the browser drops full screen by itself (Esc, a swipe), the
+child's next tap or key puts it back, until a grown-up leaves it in the panel. A web page
+cannot stop Esc or the system back gesture; installed on a home screen there is no browser
+bar to escape to.
 - 🔄 Reset session (asks for confirmation)
 
 Only parent settings are stored (in `localStorage`). No child activity is ever stored.
@@ -74,7 +93,10 @@ Only parent settings are stored (in `localStorage`). No child activity is ever s
 - ✅ No login, no account, no profile
 - ✅ No data collection, no analytics, no tracking
 - ✅ No camera access and no microphone access — the call is pure pretend
-- ✅ **No network requests at all** — everything is in the one file
+- ✅ **No network requests at all** — everything is in the one file; the offline cache only
+  stores the app's own files
+- ✅ On Vercel, headers enforce it: a Content-Security-Policy that only allows the app's own
+  origin, and a Permissions-Policy that switches off camera, microphone and location
 - ✅ No advertising
 - ✅ No real commands are ever executed — the terminal is fiction
 
@@ -83,13 +105,31 @@ Only parent settings are stored (in `localStorage`). No child activity is ever s
 ## 🛠️ Technical
 
 - **One HTML file** — no build step, no dependencies, no backend
-- **~59 KB** — fast anywhere
+- **~99 KB** — fast anywhere, plus a tiny `sw.js` for offline use and `manifest.webmanifest` + icons
 - **Web Audio API** — all sounds synthesised, no audio files
 - **State-driven** — one state object, one dispatch path, rows rendered from state
 - **Responsive** — phone, tablet, desktop, landscape, short screens
 - **Reduced motion** — honours `prefers-reduced-motion`, plus a parent calm mode
 
 ---
+
+## 🚀 Deploy
+
+Vercel project `clicky` (team "Ichlasul Amal Sudarmi's projects"), linked to this repo:
+every push to `master` goes to production, every pull request gets a preview. No build
+step; `vercel.json` only adds headers. `.vercelignore` keeps the docs and tests out of the
+site. The production address is `clicky.ichlasulamalsudarmi.com` (Cloudflare DNS: CNAME
+to Vercel, DNS only). The `*.vercel.app` addresses ask for a Vercel login, like Atlas.
+
+## 🧪 Tests
+
+```bash
+npm i --no-save jsdom@24
+node tests/smoke.mjs
+```
+
+Safety gates (no network, no external scripts, no failure words) plus checks that drive
+every world the way a toddler would.
 
 ## 🚀 Run Locally
 
@@ -115,6 +155,13 @@ open index.html          # or: python3 -m http.server 8080
 ---
 
 ## 📝 Change Log
+
+### 2026-12-20 — Hackathon: own Vercel project, two new worlds, grown-up lock
+- Own Vercel project with strict security headers; installable and offline (PR #1)
+- 🎨 Draw world with a gallery of finished drawings (PR #2)
+- 🔒 Grown-up sum before the parent panel and leaving full screen; sticky full screen (PR #3)
+- 📦 Parcels world: scan, load, send the truck (PR #4)
+- UI/UX polish: bigger colour-coded dock, phone layout, Notes stickers, tappable colleagues (PR #5)
 
 ### 2026-09-25 — Interaction depth (major)
 An enhancement, not a rebuild. The three worlds, chrome, themes and look were kept; what
