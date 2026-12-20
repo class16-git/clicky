@@ -115,6 +115,12 @@ export async function runHacker({ boot, key, click, $, wait, ok }) {
   ok(w.eval('state.session.celebrated') === true, 'a finished mission counts as finished work');
   ok(w.document.querySelectorAll('.hk-line').length <= 80, 'the console keeps a bounded number of lines');
   ok(w.eval('timers.jobs.length') < 10, 'finished console timers are released');
+  const scr = $(w, '#hk-screen');
+  ok(scr.lastElementChild && scr.lastElementChild.classList.contains('hk-tail'), 'a spacer keeps the newest line clear of the keys');
+  ok(scr.lastElementChild.previousElementSibling.classList.contains('hk-prompt'), 'the prompt is the last line before the spacer');
+  ok(w.eval('typeof hkWatch') === 'function' && w.eval('hkPin.watching') === true, 'the console keeps itself pinned to the newest line');
+  click(w, $(w, '#tab-paper')); click(w, $(w, '#tab-terminal'));
+  ok(w.eval('state.world') === 'terminal', 'coming back to the console works');
 }
 
 export async function runFreshPass({ boot, key, click, $, wait, ok }) {

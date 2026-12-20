@@ -1,6 +1,6 @@
 /* Clickety Desk offline cache. Same-origin files only; it never fetches anything else. */
 'use strict';
-var CACHE = 'clickety-v5';
+var CACHE = 'clickety-v6';
 var FILES = [
   './',
   './index.html',
