@@ -269,6 +269,43 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 #pp-confirm{display:none;gap:10px}
 #pp-confirm.on{display:flex}
 
+/* === GROWN-UP LOCK === */
+.lock-btn{
+  margin-left:auto;flex-shrink:0;min-width:52px;min-height:52px;border-radius:14px;border:none;
+  background:rgba(255,255,255,.06);font-size:20px;cursor:pointer;opacity:.55;
+  display:flex;align-items:center;justify-content:center;
+}
+.lock-btn:active{opacity:1}
+#grownup{
+  position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;
+  background:rgba(5,3,16,.82);font-family:system-ui,-apple-system,sans-serif;
+}
+#grownup.on{display:flex}
+.gu-card{
+  background:#1d1d24;color:#fff;border-radius:22px;padding:20px;width:min(360px,94vw);
+  display:flex;flex-direction:column;gap:12px;align-items:stretch;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.gu-card.wrong{animation:guShake .4s}
+@keyframes guShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.gu-title{font-size:15px;color:rgba(255,255,255,.65);text-align:center}
+.gu-q{font-size:34px;font-weight:800;text-align:center;letter-spacing:1px}
+.gu-answer{
+  font-size:30px;font-weight:700;text-align:center;min-height:52px;border-radius:12px;
+  background:#0f0f14;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;
+}
+.gu-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gu-key{
+  min-height:56px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);
+  color:#fff;font-size:24px;font-weight:600;cursor:pointer;
+}
+.gu-key.ok{background:#16a34a;border-color:#22c55e}
+.gu-key.del{font-size:20px}
+.gu-cancel{min-height:48px;border-radius:12px;border:none;background:none;color:rgba(255,255,255,.6);font-size:15px;cursor:pointer}
+.pp-row.pp-fs-exit .pp-btn{background:#2563eb;border-color:#3b82f6}
+.pp-note{font-size:12px;color:rgba(255,255,255,.5);line-height:1.4}
+
 /* === CALM MODE (parent reduced motion) === */
 body.calm *{animation:none!important;transition:none!important}
 
@@ -482,6 +519,7 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
     <button class="chrome-tab" id="tab-call" data-action="world" data-w="call" aria-label="Call">📹<span class="tab-word"> Call</span></button>
+    <button class="lock-btn" id="lock-btn" data-action="grownup-open" aria-label="Grown-ups">🔒</button>
   </div>
   <!-- WORKSPACE -->
   <div class="chrome-workspace">
@@ -599,10 +637,35 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
 <div id="confetti-container"></div>
 <div id="particle-layer"></div>
 
-<!-- PARENT PANEL (adults only: two-corner 2s hold, or Ctrl+Shift+P) -->
+<!-- GROWN-UP CHECK (a sum only an adult will answer; guards the way out) -->
+<div id="grownup" aria-hidden="true" role="dialog" aria-label="Grown-up check">
+  <div class="gu-card" id="gu-card">
+    <div class="gu-title">For grown-ups</div>
+    <div class="gu-q" id="gu-q">7 + 8 = ?</div>
+    <div class="gu-answer" id="gu-answer"></div>
+    <div class="gu-pad">
+      <button class="gu-key" data-action="gu-digit" data-d="1">1</button>
+      <button class="gu-key" data-action="gu-digit" data-d="2">2</button>
+      <button class="gu-key" data-action="gu-digit" data-d="3">3</button>
+      <button class="gu-key" data-action="gu-digit" data-d="4">4</button>
+      <button class="gu-key" data-action="gu-digit" data-d="5">5</button>
+      <button class="gu-key" data-action="gu-digit" data-d="6">6</button>
+      <button class="gu-key" data-action="gu-digit" data-d="7">7</button>
+      <button class="gu-key" data-action="gu-digit" data-d="8">8</button>
+      <button class="gu-key" data-action="gu-digit" data-d="9">9</button>
+      <button class="gu-key del" data-action="gu-del" aria-label="Delete">⌫</button>
+      <button class="gu-key" data-action="gu-digit" data-d="0">0</button>
+      <button class="gu-key ok" data-action="gu-ok" aria-label="Check">✓</button>
+    </div>
+    <button class="gu-cancel" data-action="gu-cancel">Back to the desk</button>
+  </div>
+</div>
+
+<!-- PARENT PANEL (adults only: the grown-up check, a two-corner 2s hold, or Ctrl+Shift+P) -->
 <div id="parent-panel" aria-hidden="true">
   <div class="pp-card">
     <div class="pp-title">Parent settings</div>
+    <div class="pp-row pp-fs-exit" id="pp-fs-exit-row"><span>Leave full screen</span><button class="pp-btn" id="pp-fs-exit" data-action="pp-fs-exit">Leave</button></div>
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
@@ -613,7 +676,8 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
       <button class="pp-btn danger" data-action="pp-reset-confirm">Yes, reset</button>
       <button class="pp-btn" data-action="pp-reset-cancel">Cancel</button>
     </div>
-    <div class="pp-row"><span></span><button class="pp-btn primary" data-action="pp-close">Close</button></div>
+    <div class="pp-note">The 🔒 button asks a sum before these settings open. Full screen comes back with the next tap unless you leave it here. Browsers always let Esc or the system back gesture leave full screen; installed on a home screen, Clicky has no browser bar at all.</div>
+    <div class="pp-row"><span></span><button class="pp-btn primary" data-action="pp-close">Back to the desk</button></div>
   </div>
 </div>
 
@@ -1371,6 +1435,95 @@ function toggleFullscreen() {
   } catch(e) {}
 }
 
+// ===== STICKY FULL SCREEN + GROWN-UP CHECK =====
+// Once a session goes full screen it stays wanted until a grown-up leaves it in the
+// parent panel. If the browser drops it (Esc, a swipe), the next tap or key asks again.
+var lockState = { wanted:false, reenter:false, q:null, answer:'', wrong:0 };
+function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fullscreenSupported() {
+  var el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+function grownupOpen() { var g = document.getElementById('grownup'); return !!(g && g.classList.contains('on')); }
+function newSum() {
+  var q;
+  if (Math.random() < .5) {
+    var a = 6 + Math.floor(Math.random() * 14), b = 6 + Math.floor(Math.random() * 14);
+    q = { text: a + ' + ' + b + ' = ?', answer: a + b };
+  } else {
+    var c = 3 + Math.floor(Math.random() * 7), d = 3 + Math.floor(Math.random() * 7);
+    q = { text: c + ' × ' + d + ' = ?', answer: c * d };
+  }
+  return q;
+}
+function renderGrownup() {
+  var q = document.getElementById('gu-q'), a = document.getElementById('gu-answer');
+  if (q && lockState.q) q.textContent = lockState.q.text;
+  if (a) a.textContent = lockState.answer;
+}
+function openGrownup() {
+  flushBurst();
+  lockState.q = newSum(); lockState.answer = ''; lockState.wrong = 0;
+  renderGrownup();
+  var g = document.getElementById('grownup');
+  if (g) { g.classList.add('on'); g.setAttribute('aria-hidden', 'false'); }
+}
+function closeGrownup() {
+  var g = document.getElementById('grownup');
+  if (g) { g.classList.remove('on'); g.setAttribute('aria-hidden', 'true'); }
+  lockState.answer = '';
+}
+function grownupDigit(d) {
+  if (lockState.answer.length >= 3) return;
+  lockState.answer += d; renderGrownup();
+}
+function grownupCheck() {
+  if (!lockState.q) return;
+  if (parseInt(lockState.answer, 10) === lockState.q.answer) {
+    closeGrownup();
+    setParentPanel(true);
+    return;
+  }
+  lockState.wrong++;
+  var card = document.getElementById('gu-card');
+  if (card) { card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong'); }
+  if (lockState.wrong >= 3) { closeGrownup(); return; }   // quietly back to the desk
+  lockState.q = newSum(); lockState.answer = ''; renderGrownup();
+}
+function syncFullscreenRow() {
+  var row = document.getElementById('pp-fs-exit-row');
+  if (row) row.style.display = (isFullscreen() || lockState.wanted) && fullscreenSupported() ? '' : 'none';
+}
+function leaveFullscreen() {
+  lockState.wanted = false; lockState.reenter = false;
+  try {
+    if (isFullscreen()) {
+      var ef = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ef) ef.call(document);
+    }
+  } catch(e) {}
+  syncFullscreenRow();
+}
+function setupStickyFullscreen() {
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(evt) {
+    document.addEventListener(evt, function() {
+      if (isFullscreen()) { lockState.reenter = false; }
+      else if (lockState.wanted && state.screen === 'desk') { lockState.reenter = true; }
+      syncFullscreenRow();
+    });
+  });
+  // Re-entering needs a real gesture, so it rides on the child's next tap or key.
+  var again = function(e) {
+    if (!lockState.reenter || !lockState.wanted || isFullscreen()) return;
+    if (parentPanelOpen() || grownupOpen()) return;
+    if (e && e.type === 'keydown' && e.key === 'Escape') return;
+    lockState.reenter = false;
+    tryFullscreen();
+  };
+  document.addEventListener('pointerup', again, true);
+  document.addEventListener('keydown', again, true);
+}
+
 // ===== ENTER (light: one sparkle burst + one short sound, no confetti) =====
 function doEnter() {
   if (state.screen === 'desk') return;
@@ -1397,7 +1550,7 @@ function setParentPanel(open) {
   p.classList.toggle('on', !!open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (!open) { var c = document.getElementById('pp-confirm'); if (c) c.classList.remove('on'); }
-  if (open) applySettings();
+  if (open) { applySettings(); syncFullscreenRow(); }
 }
 function resetSession() {
   clearTimerList(timers.jobs);
@@ -1431,6 +1584,7 @@ function dispatch(action, el, e) {
   switch (action) {
     case 'enter':
       sparkleBurst(x, y, 6);
+      if (fullscreenSupported()) lockState.wanted = true;
       tryFullscreen();
       doEnter();
       break;
@@ -1563,7 +1717,35 @@ function dispatch(action, el, e) {
       break;
 
     case 'pp-fullscreen':
-      toggleFullscreen();
+      if (isFullscreen()) leaveFullscreen();
+      else { lockState.wanted = true; tryFullscreen(); }
+      break;
+
+    case 'pp-fs-exit':
+      leaveFullscreen();
+      setParentPanel(false);
+      break;
+
+    case 'grownup-open':
+      if (parentPanelOpen()) break;
+      openGrownup();
+      sound.play('nudge');
+      break;
+
+    case 'gu-digit':
+      grownupDigit(el.dataset.d || '');
+      break;
+
+    case 'gu-del':
+      lockState.answer = lockState.answer.slice(0, -1); renderGrownup();
+      break;
+
+    case 'gu-ok':
+      grownupCheck();
+      break;
+
+    case 'gu-cancel':
+      closeGrownup();
       break;
 
     case 'pp-reset': {
@@ -1686,6 +1868,14 @@ function setupKeyboard() {
       return;
     }
     if (parentPanelOpen()) return;
+    if (grownupOpen()) {
+      if (/^[0-9]$/.test(e.key)) grownupDigit(e.key);
+      else if (e.key === 'Backspace') { lockState.answer = lockState.answer.slice(0, -1); renderGrownup(); }
+      else if (e.key === 'Enter') grownupCheck();
+      else if (e.key === 'Escape') closeGrownup();
+      e.preventDefault();
+      return;
+    }
     if (isModifierOnly(e)) return;                 // the real key that follows responds
 
     noteInteraction();
@@ -1801,6 +1991,7 @@ syncMeet();
 renderJobs();
 scheduleIdleCue();
 setupDraw();
+setupStickyFullscreen();
 setupTouchGuards();
 registerOffline();
 </script>

@@ -34,3 +34,31 @@ export async function run({ boot, key, click, $, wait, ok }) {
     ok(!$(w, '#share-pic').hidden, 'sharing in Call shows the drawing');
   }
 }
+
+export async function runLock({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#lock-btn'));
+  ok($(w, '#grownup').classList.contains('on'), 'the lock asks a grown-up sum');
+  // a toddler mashing digits does not get through
+  'qwe'.split('').forEach(k => key(w, k));
+  ok($(w, '#docs-area').textContent === '', 'keys do not reach the desk while the sum is open');
+  for (let i = 0; i < 3; i++) { click(w, $(w, '[data-d="1"]')); click(w, $(w, '.gu-key.ok')); }
+  ok(!$(w, '#grownup').classList.contains('on') && !$(w, '#parent-panel').classList.contains('on'), 'three wrong answers go quietly back to the desk');
+  click(w, $(w, '#lock-btn'));
+  const ans = String(w.eval('lockState.q.answer'));
+  ans.split('').forEach(d => key(w, d)); key(w, 'Enter');
+  ok($(w, '#parent-panel').classList.contains('on'), 'the right answer opens the parent settings');
+  // sticky full screen: browser drops it, next tap asks again
+  let asked = 0;
+  w.document.documentElement.requestFullscreen = () => { asked++; return Promise.resolve(); };
+  w.eval('lockState.wanted = true; state.screen = "desk"; setParentPanel(false);');
+  w.document.dispatchEvent(new w.Event('fullscreenchange'));
+  ok(w.eval('lockState.reenter') === true, 'leaving full screen by the browser is noticed');
+  w.document.dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true }));
+  ok(asked === 1, 'the next tap goes back to full screen');
+  w.eval('leaveFullscreen()');
+  w.document.dispatchEvent(new w.Event('fullscreenchange'));
+  w.document.dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true }));
+  ok(asked === 1, 'after a grown-up leaves, full screen stays off');
+}

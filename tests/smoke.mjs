@@ -88,8 +88,10 @@ const $ = (w, s) => w.document.querySelector(s);
 
 // ---- extra per-feature tests are appended below by later changes ----
 const extra = await import('./features.mjs').catch(() => null);
-if (extra && extra.run) {
-  const r = await extra.run({ boot, key, click, $, wait, ok });
+if (extra) {
+  for (const [name, fn] of Object.entries(extra)) {
+    if (typeof fn === 'function') await fn({ boot, key, click, $, wait, ok });
+  }
 }
 
 console.log(`${passes} passed, ${failures} failed`);
