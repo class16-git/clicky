@@ -51,10 +51,11 @@ const $ = (w, s) => w.document.querySelector(s);
   ok($(w, '#docs-area').textContent.includes('hello'), 'typing lands in Notes');
   // Terminal: a 5-key smash = one job
   click(w, $(w, '#tab-terminal'));
-  'asdfg'.split('').forEach(k => key(w, k)); await wait(350);
-  ok(w.document.querySelectorAll('.job-row').length === 1, 'smash in Terminal makes exactly one job');
-  await wait(1000);
-  ok(w.document.querySelectorAll('.job-row.done').length === 1, 'the job finishes with a tick');
+  'asdfg'.split('').forEach(k => key(w, k)); await wait(4500);
+  ok(w.document.querySelectorAll('.hk-line.cmd').length === 1, 'smash in Terminal runs exactly one command');
+  ok(w.document.querySelector('.hk-line.cmd').textContent.includes('asdfg'), 'her own letters become the command');
+  ok(w.document.querySelectorAll('.hk-line.ok').length === 1, 'the command ends in a success line');
+  ok(w.document.querySelectorAll('.hk-step.done').length === 1, 'one mission lock opens');
   // Call: a smash = one reaction from the child
   click(w, $(w, '#tab-call'));
   'qwert'.split('').forEach(k => key(w, k)); await wait(350);
