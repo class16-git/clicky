@@ -1,4 +1,4 @@
-// Clickety Desk smoke tests. Run from the repo root:
+// BeezyKidz smoke tests. Run from the repo root:
 //   npm i --no-save jsdom@24 && node tests/smoke.mjs
 // They load index.html in jsdom and drive it the way a child would.
 import { JSDOM } from 'jsdom';

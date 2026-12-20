@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Clickety Desk</title>
+<title>BeezyKidz</title>
 <meta name="description" content="A pretend work computer for little hands. No account, no tracking, works offline.">
 <meta name="theme-color" content="#0a061e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Clickety">
+<meta name="apple-mobile-web-app-title" content="BeezyKidz">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -679,7 +679,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   <span class="float-emoji fe4">📹</span>
 
   <button class="home-kbd" id="home-kbd-btn" data-action="enter" aria-label="Start working">⌨️</button>
-  <h1 class="home-title">Clickety Desk</h1>
+  <h1 class="home-title">BeezyKidz</h1>
   <p class="home-sub">Like Daddy's computer! ⌨️</p>
   <button class="home-btn" id="home-enter-btn" data-action="enter">START WORKING! ⌨️ ✨</button>
   <div class="home-pills">
@@ -734,7 +734,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <canvas id="hk-rain" aria-hidden="true"></canvas>
       <div class="hk-top">
         <span class="hk-led" id="hk-led"></span>
-        <span class="hk-title">CLICKETY-OS</span>
+        <span class="hk-title">BEEZYKIDZ-OS</span>
         <div class="hk-mission" aria-label="Mission">
           <span id="hk-mission-icon">🏰</span>
           <span class="hk-mission-name" id="hk-mission-name">MAINFRAME</span>
@@ -743,7 +743,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       </div>
       <div class="hk-screen" id="hk-screen">
         <div id="hk-lines"></div>
-        <div class="hk-prompt"><span class="ps">kid@clickety:~$ </span><span id="hk-typed"></span><span class="hk-cursor">_</span></div>
+        <div class="hk-prompt"><span class="ps">kid@beezykidz:~$ </span><span id="hk-typed"></span><span class="hk-cursor">_</span></div>
         <div class="hk-tail" aria-hidden="true"></div>
       </div>
       <div class="hk-pad" id="hk-pad"></div>
@@ -898,7 +898,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <button class="pp-btn danger" data-action="pp-reset-confirm">Yes, reset</button>
       <button class="pp-btn" data-action="pp-reset-cancel">Cancel</button>
     </div>
-    <div class="pp-note">The 🔒 button asks a sum before these settings open. Full screen comes back with the next tap unless you leave it here. Browsers always let Esc or the system back gesture leave full screen; installed on a home screen, Clicky has no browser bar at all.</div>
+    <div class="pp-note">The 🔒 button asks a sum before these settings open. Full screen comes back with the next tap unless you leave it here. Browsers always let Esc or the system back gesture leave full screen; installed on a home screen, BeezyKidz has no browser bar at all.</div>
     <div class="pp-row"><span></span><button class="pp-btn primary" data-action="pp-close">Back to the desk</button></div>
   </div>
 </div>
@@ -1323,7 +1323,7 @@ function hkAddLine(text, cls) {
 function hkCmdLine(text) {
   var d = hkAddLine('', 'cmd');
   if (!d) return;
-  var ps = document.createElement('span'); ps.className = 'ps'; ps.textContent = 'kid@clickety:~$ ';
+  var ps = document.createElement('span'); ps.className = 'ps'; ps.textContent = 'kid@beezykidz:~$ ';
   d.appendChild(ps); d.appendChild(document.createTextNode(text));
 }
 function renderMission() {
@@ -1490,7 +1490,7 @@ function initTerminal() {
   }
   var lines = document.getElementById('hk-lines');
   if (lines && !lines.children.length) {
-    hkAddLine('CLICKETY-OS v2.0  ready', 'dim');
+    hkAddLine('BEEZYKIDZ-OS v2.0  ready', 'dim');
     hkAddLine('mission: ' + HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].name + ' ' +
               HK_MISSIONS[state.terminal.mission % HK_MISSIONS.length].icon + '  (tap a key)', 'dim');
   }
