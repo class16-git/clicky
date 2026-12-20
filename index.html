@@ -2,12 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Clickety Desk</title>
+<meta name="description" content="A pretend work computer for little hands. No account, no tracking, works offline.">
+<meta name="theme-color" content="#0a061e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clickety">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 /* === RESET === */
 *{box-sizing:border-box;margin:0;padding:0}
-body{overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{height:100%;overscroll-behavior:none}
+body{overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#0a061e}
+img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
+/* safe areas (notch, home bar) when installed full screen */
+.chrome-top{padding-top:max(4px,env(safe-area-inset-top))!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+.chrome-dock{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
 
 /* === HOMEPAGE === */
 #home-screen{
@@ -119,6 +135,7 @@ body{overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:mani
 .docs-btn:hover{background:#f4f4f5}
 .docs-btn.on{background:#e0f2fe;border-color:#4fc3f7;box-shadow:inset 0 0 0 2px #4fc3f7}
 .docs-write{
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
   flex:1;padding:24px;outline:none;overflow-y:auto;font-size:18px;line-height:1.8;
   color:#1a1a1a;min-height:200px;
 }
@@ -1430,6 +1447,31 @@ function makeStars() {
   }
 }
 
+// ===== TOUCH GUARDS (long-press menus, pinch and pull-to-refresh do nothing) =====
+function setupTouchGuards() {
+  document.addEventListener('contextmenu', function(e) {
+    if (!(e.target && e.target.closest && e.target.closest('#parent-panel'))) e.preventDefault();
+  });
+  ['gesturestart','gesturechange','gestureend'].forEach(function(evt) {
+    document.addEventListener(evt, function(e){ e.preventDefault(); }, { passive:false });
+  });
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive:false });
+  document.addEventListener('dragstart', function(e){ e.preventDefault(); });
+}
+
+// ===== OFFLINE (same-origin cache only; nothing is sent anywhere) =====
+function registerOffline() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  } catch(e) {}
+}
+
 // ===== AUTO START =====
 loadSettings();
 applySettings();
@@ -1441,6 +1483,8 @@ syncDocsButtons();
 syncMeet();
 renderJobs();
 scheduleIdleCue();
+setupTouchGuards();
+registerOffline();
 </script>
 </body>
 </html>
