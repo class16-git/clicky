@@ -290,6 +290,48 @@ body.theme-space .meet-tile{background:#1d1749}
 }
 #term-input::placeholder{color:#333}
 
+/* === DRAW WORLD === */
+#draw-world{background:#fffdf8;display:none;flex-direction:column}
+#draw-world.active{display:flex}
+.draw-tools{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f4f4f5;
+  border-bottom:1px solid #e4e4e7;flex-shrink:0;overflow-x:auto;scrollbar-width:none;
+}
+.draw-tools::-webkit-scrollbar{display:none}
+.pot{
+  width:52px;height:52px;min-width:52px;border-radius:50%;border:4px solid #fff;cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);flex-shrink:0;transition:transform .12s;
+}
+.pot.on{transform:scale(1.12);box-shadow:0 0 0 4px #2d2d2d,0 2px 8px rgba(0,0,0,.25)}
+.pot.rainbow{background:conic-gradient(#ef4444,#f59e0b,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)}
+.draw-btn{
+  min-width:56px;min-height:56px;border-radius:14px;border:1px solid #d4d4d8;background:#fff;
+  font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.draw-btn.on{background:#fef3c7;border-color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b}
+.draw-btn .dot{display:block;border-radius:50%;background:#2d2d2d}
+.draw-sep{width:2px;align-self:stretch;background:#e4e4e7;flex-shrink:0;margin:4px 2px}
+.draw-stage{flex:1;position:relative;min-height:0}
+#draw-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;
+  background:#fff;display:block}
+.draw-gallery{
+  display:flex;gap:10px;padding:8px 12px;background:#f4f4f5;border-top:1px solid #e4e4e7;
+  flex-shrink:0;min-height:72px;align-items:center;overflow-x:auto;scrollbar-width:none;
+}
+.draw-gallery:empty::before{content:'🖼️';opacity:.3;font-size:28px}
+.draw-thumb{
+  width:76px;height:56px;min-width:76px;border-radius:10px;border:3px solid #fff;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer;padding:0;overflow:hidden;flex-shrink:0;
+}
+.draw-thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.draw-thumb.new{animation:thumbIn .5s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+@keyframes thumbIn{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+body.theme-space #draw-world{background:#140f33}
+body.theme-space .draw-tools,body.theme-space .draw-gallery{background:#1d1749;border-color:#2c2470}
+body.theme-space .draw-btn{background:#241c5c;border-color:#3a2f8a;color:#e6e1ff}
+body.theme-space .draw-btn .dot{background:#e6e1ff}
+#share-view .share-pic{display:block;width:100%;max-height:30vh;object-fit:contain;margin-top:8px;border-radius:8px;border:1px solid #eee}
+
 /* === CALL WORLD === */
 #call-world{background:#1a1a2e;font-family:system-ui,sans-serif;display:none;flex-direction:column;position:absolute}
 #call-world.active{display:flex}
@@ -364,8 +406,13 @@ body.theme-space .meet-tile{background:#1d1749}
 .react-btn{font-size:30px}
 
 /* === RESPONSIVE === */
+@media (max-width:600px){
+  .chrome-tab .tab-word{display:none}
+  .chrome-tab{font-size:22px;min-width:52px;max-width:none}
+  .chrome-dots{display:none}
+}
 @media (max-width:480px){            /* phone */
-  .chrome-tab{font-size:12px;padding:0 8px;min-width:52px}
+  .chrome-tab{padding:0 8px;min-width:52px}
   .meet-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
   .meet-avatar{font-size:34px}
   .term-logo{font-size:32px;padding:10px 0 4px}
@@ -431,9 +478,10 @@ body.theme-space .meet-tile{background:#1d1749}
       <div class="cdot cdot-y"></div>
       <div class="cdot cdot-g"></div>
     </div>
-    <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄 Notes</button>
-    <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻 Terminal</button>
-    <button class="chrome-tab" id="tab-call" data-action="world" data-w="call" aria-label="Call">📹 Call</button>
+    <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
+    <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
+    <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
+    <button class="chrome-tab" id="tab-call" data-action="world" data-w="call" aria-label="Call">📹<span class="tab-word"> Call</span></button>
   </div>
   <!-- WORKSPACE -->
   <div class="chrome-workspace">
@@ -465,6 +513,26 @@ body.theme-space .meet-tile{background:#1d1749}
       </div>
     </div>
 
+    <!-- ===== DRAW WORLD ===== -->
+    <div id="draw-world" class="world">
+      <div class="draw-tools" id="draw-tools">
+        <button class="pot on" data-action="draw-color" data-color="#ef4444" style="background:#ef4444" aria-label="Red"></button>
+        <button class="pot" data-action="draw-color" data-color="#f97316" style="background:#f97316" aria-label="Orange"></button>
+        <button class="pot" data-action="draw-color" data-color="#facc15" style="background:#facc15" aria-label="Yellow"></button>
+        <button class="pot" data-action="draw-color" data-color="#22c55e" style="background:#22c55e" aria-label="Green"></button>
+        <button class="pot" data-action="draw-color" data-color="#3b82f6" style="background:#3b82f6" aria-label="Blue"></button>
+        <button class="pot" data-action="draw-color" data-color="#a855f7" style="background:#a855f7" aria-label="Purple"></button>
+        <button class="pot" data-action="draw-color" data-color="#2d2d2d" style="background:#2d2d2d" aria-label="Black"></button>
+        <button class="pot rainbow" data-action="draw-color" data-color="rainbow" aria-label="Rainbow"></button>
+        <span class="draw-sep"></span>
+        <button class="draw-btn" id="draw-size" data-action="draw-size" aria-label="Brush size"><span class="dot" id="draw-size-dot"></span></button>
+        <button class="draw-btn" id="draw-stamp" data-action="draw-stamp" aria-label="Sticker">⭐</button>
+        <button class="draw-btn" id="draw-new" data-action="draw-new" aria-label="New page">🆕</button>
+      </div>
+      <div class="draw-stage"><canvas id="draw-canvas" aria-label="Drawing paper"></canvas></div>
+      <div class="draw-gallery" id="draw-gallery" aria-label="Finished drawings"></div>
+    </div>
+
     <!-- ===== CALL WORLD ===== -->
     <div id="call-world" class="world">
       <div class="live-badge">📹 LIVE</div>
@@ -492,7 +560,7 @@ body.theme-space .meet-tile{background:#1d1749}
           <div class="tile-badge badge-share">📤</div>
         </div>
       </div>
-      <div id="share-view"><div class="share-doc" id="share-doc"></div></div>
+      <div id="share-view"><div class="share-doc" id="share-doc"></div><img class="share-pic" id="share-pic" alt="" hidden></div>
       <div class="meet-controls">
         <button class="meet-btn mute" id="btn-mute" data-action="meet-mute" aria-label="Microphone">🎤</button>
         <button class="meet-btn cam" id="btn-cam" data-action="meet-cam" aria-label="Camera">📹</button>
@@ -517,6 +585,9 @@ body.theme-space .meet-tile{background:#1d1749}
     </button>
     <button class="bar-btn" id="bar-terminal" data-action="world" data-w="terminal">
       <span class="bar-icon">💻</span><span class="bar-label">Terminal</span>
+    </button>
+    <button class="bar-btn" id="bar-draw" data-action="world" data-w="draw">
+      <span class="bar-icon">🎨</span><span class="bar-label">Draw</span>
     </button>
     <button class="bar-btn" id="bar-call" data-action="world" data-w="call">
       <span class="bar-icon">📹</span><span class="bar-label">Call</span>
@@ -633,6 +704,7 @@ var state = {
   docs:     { bold:false, italic:false, color:null, size:1, chars:0 },
   terminal: { jobs:[], seq:0 },
   meet:     { muted:false, camOff:false, hand:false, sharing:false, responder:0 },
+  draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
   session:  { celebrated:false, lastInteraction:Date.now() },
   settings: { soundOn:true, volume:0.7, calm:false }
 };
@@ -780,6 +852,7 @@ function switchWorld(world) {
   if (bar) bar.classList.add('active');
   state.world = world;
   if (world === 'terminal') initTerminal();
+  else if (world === 'draw') initDraw();
   else if (world === 'call') { syncMeet(); waveOnce(); }
 }
 
@@ -981,6 +1054,209 @@ function initTerminal() {
   });
 }
 
+// ===== DRAW: FINGER PAINTING THAT IS KEPT =====
+var DRAW_SIZES = [8, 18, 34];
+var DRAW_STAMPS = ['⭐','❤️','🌸','🚗','🐱','☀️','🎈','🐟','🍎','🦋'];
+var GALLERY_CAP = 8;
+var drawStrokes = {};                               // pointerId -> {x, y, hue}
+var drawHue = 0;
+function drawCanvas() { return document.getElementById('draw-canvas'); }
+function drawCtx() { var c = drawCanvas(); return c ? c.getContext('2d') : null; }
+// Size the bitmap to the element, keeping whatever was already drawn.
+function sizeDrawCanvas() {
+  var c = drawCanvas();
+  if (!c || !c.getBoundingClientRect) return;
+  var r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (c.width === w && c.height === h) return;
+  var keep = null;
+  try {
+    if (c.width && c.height && state.draw.marks) {
+      keep = document.createElement('canvas');
+      keep.width = c.width; keep.height = c.height;
+      keep.getContext('2d').drawImage(c, 0, 0);
+    }
+  } catch(e) { keep = null; }
+  c.width = w; c.height = h;
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width, r.height);
+  if (keep) { try { ctx.drawImage(keep, 0, 0, keep.width / dpr, keep.height / dpr); } catch(e) {} }
+}
+function clearDrawCanvas() {
+  var c = drawCanvas(), ctx = drawCtx();
+  if (!c || !ctx) return;
+  var r = c.getBoundingClientRect ? c.getBoundingClientRect() : { width: c.width, height: c.height };
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width || c.width, r.height || c.height);
+  state.draw.marks = 0;
+}
+function strokeColor(st) {
+  if (state.draw.color !== 'rainbow') return state.draw.color;
+  st.hue = (st.hue + 6) % 360;
+  return 'hsl(' + st.hue + ',90%,55%)';
+}
+function canvasPoint(e) {
+  var c = drawCanvas();
+  var r = c.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function syncDrawTools() {
+  document.querySelectorAll('#draw-tools .pot').forEach(function(p) {
+    p.classList.toggle('on', p.dataset.color === state.draw.color);
+  });
+  var dot = document.getElementById('draw-size-dot');
+  if (dot) { var d = [12, 22, 34][state.draw.size]; dot.style.width = dot.style.height = d + 'px'; }
+  var st = document.getElementById('draw-stamp');
+  if (st) { st.textContent = DRAW_STAMPS[state.draw.stamp]; st.classList.toggle('on', state.draw.stampMode); }
+}
+function placeStamp(x, y, emoji, size) {
+  var ctx = drawCtx();
+  if (!ctx) return;
+  ctx.save();
+  ctx.font = (size || 64) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(emoji, x, y);
+  ctx.restore();
+  state.draw.marks++;
+}
+function drawDown(e) {
+  if (state.screen !== 'desk' || state.world !== 'draw') return;
+  var c = drawCanvas();
+  if (!c) return;
+  e.preventDefault();
+  sizeDrawCanvas();
+  try { c.setPointerCapture(e.pointerId); } catch(err) {}
+  var p = canvasPoint(e);
+  if (state.draw.stampMode) {
+    placeStamp(p.x, p.y, DRAW_STAMPS[state.draw.stamp], [44, 64, 96][state.draw.size]);
+    sound.playAny(['pop','bloop']);
+    sparkleBurst(e.clientX, e.clientY, 2);
+    noteDrawn();
+    return;
+  }
+  drawHue = (drawHue + 40) % 360;
+  var stroke = { x: p.x, y: p.y, hue: drawHue };
+  drawStrokes[e.pointerId] = stroke;
+  var ctx = drawCtx();
+  ctx.fillStyle = strokeColor(stroke);
+  ctx.beginPath(); ctx.arc(p.x, p.y, DRAW_SIZES[state.draw.size] / 2, 0, Math.PI * 2); ctx.fill();
+  state.draw.marks++;
+  sound.play('tick');
+}
+function drawMove(e) {
+  var st = drawStrokes[e.pointerId];
+  if (!st) return;
+  e.preventDefault();
+  var ctx = drawCtx();
+  var pts = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = DRAW_SIZES[state.draw.size];
+  pts.forEach(function(pe) {
+    var p = canvasPoint(pe);
+    ctx.strokeStyle = strokeColor(st);
+    ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    st.x = p.x; st.y = p.y;
+  });
+}
+function drawUp(e) {
+  if (!drawStrokes[e.pointerId]) return;
+  delete drawStrokes[e.pointerId];
+  noteDrawn();
+}
+function noteDrawn() {
+  if (state.meet.sharing) updateShareView();
+}
+function setupDraw() {
+  var c = drawCanvas();
+  if (!c) return;
+  c.addEventListener('pointerdown', drawDown);
+  c.addEventListener('pointermove', drawMove);
+  ['pointerup','pointercancel','pointerleave'].forEach(function(evt){ c.addEventListener(evt, drawUp); });
+  window.addEventListener('resize', function(){ if (state.world === 'draw') sizeDrawCanvas(); });
+  syncDrawTools();
+}
+function initDraw() {
+  sizeDrawCanvas();
+  syncDrawTools();
+}
+// Keep the finished page in the gallery, then start a clean one. Nothing is lost.
+function finishDrawing() {
+  var c = drawCanvas();
+  if (!c) return false;
+  if (!state.draw.marks) { sound.play('nudge'); return false; }
+  var url = '';
+  try { url = c.toDataURL('image/png'); } catch(e) {}
+  state.draw.gallery.push(url);
+  while (state.draw.gallery.length > GALLERY_CAP) state.draw.gallery.shift();
+  renderGallery(true);
+  clearDrawCanvas();
+  celebrateWork();
+  return true;
+}
+function renderGallery(animateLast) {
+  var g = document.getElementById('draw-gallery');
+  if (!g) return;
+  g.textContent = '';
+  state.draw.gallery.forEach(function(url, i) {
+    var b = document.createElement('button');
+    b.className = 'draw-thumb' + (animateLast && i === state.draw.gallery.length - 1 ? ' new' : '');
+    b.dataset.action = 'draw-open';
+    b.dataset.index = String(i);
+    b.setAttribute('aria-label', 'Drawing ' + (i + 1));
+    var img = document.createElement('img');
+    img.alt = ''; if (url) img.src = url;
+    b.appendChild(img);
+    g.appendChild(b);
+  });
+  g.scrollLeft = g.scrollWidth;
+}
+// Open a finished drawing again: it swaps places with the page on the easel.
+function openDrawing(i) {
+  var url = state.draw.gallery[i];
+  if (url === undefined) return;
+  var c = drawCanvas(), ctx = drawCtx();
+  if (!c || !ctx) return;
+  if (state.draw.marks) {
+    try { state.draw.gallery[i] = c.toDataURL('image/png'); } catch(e) {}
+  } else {
+    state.draw.gallery.splice(i, 1);
+  }
+  clearDrawCanvas();
+  renderGallery(false);
+  if (!url) return;
+  var img = new Image();
+  img.onload = function() {
+    var r = c.getBoundingClientRect();
+    try { ctx.drawImage(img, 0, 0, r.width, r.height); } catch(e) {}
+    state.draw.marks = Math.max(1, state.draw.marks);
+  };
+  img.src = url;
+}
+// A keyboard burst in Draw stamps one picture, chosen by what was typed.
+function stampFromBurst(text, keys) {
+  sizeDrawCanvas();
+  var c = drawCanvas();
+  if (!c) return;
+  var r = c.getBoundingClientRect();
+  var w = r.width || 300, h = r.height || 300;
+  var seed = text || String(keys);
+  var hsh = 0;
+  for (var i = 0; i < seed.length; i++) hsh = (hsh * 31 + seed.charCodeAt(i)) >>> 0;
+  var emoji = DRAW_STAMPS[hsh % DRAW_STAMPS.length];
+  var x = 50 + Math.random() * Math.max(10, w - 100);
+  var y = 50 + Math.random() * Math.max(10, h - 100);
+  placeStamp(x, y, emoji, [44, 64, 96][state.draw.size]);
+  sound.playAny(['pop','bloop']);
+  noteDrawn();
+}
+function latestDrawingUrl() {
+  var c = drawCanvas();
+  if (c && state.draw.marks) { try { return c.toDataURL('image/png'); } catch(e) {} }
+  return state.draw.gallery.length ? state.draw.gallery[state.draw.gallery.length - 1] : '';
+}
+
 // ===== CALL (meet) =====
 var FAMILY_RESPONSES = ['👏','❤️','😊','🎉','👍'];
 function showTileReaction(tile, emoji) {
@@ -1023,7 +1299,12 @@ function updateShareView() {
   var area = docsArea();
   if (!doc) return;
   // plain text only: non-editable miniature, and safe for typed input
-  doc.textContent = (area && area.textContent) ? area.textContent : '✏️';
+  doc.textContent = (area && area.textContent) ? area.textContent : (latestDrawingUrl() ? '' : '✏️');
+  var pic = document.getElementById('share-pic');
+  if (pic) {
+    var url = latestDrawingUrl();
+    if (url) { pic.src = url; pic.hidden = false; } else { pic.removeAttribute('src'); pic.hidden = true; }
+  }
 }
 // Exactly ONE restrained reply per event; a newer tap cancels the pending one.
 function scheduleFamilyReply() {
@@ -1052,6 +1333,7 @@ function clearIdleCue() {
 function idleTargetSelector() {
   if (state.world === 'terminal') return '.term-card';
   if (state.world === 'call') return '.react-btn';
+  if (state.world === 'draw') return '#draw-tools .pot.on';
   return '#btn-bold';
 }
 function scheduleIdleCue() {
@@ -1128,6 +1410,9 @@ function resetSession() {
   state.docs = { bold:false, italic:false, color:null, size:1, chars:0 };
   state.terminal = { jobs:[], seq:0 };
   state.meet = { muted:false, camOff:false, hand:false, sharing:false, responder:0 };
+  state.draw = { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] };
+  drawStrokes = {};
+  clearDrawCanvas(); renderGallery(false); syncDrawTools();
   state.session.celebrated = false;
   document.querySelectorAll('.meet-tile.speaking').forEach(function(t){ t.classList.remove('speaking'); });
   clearIdleCue();
@@ -1195,6 +1480,33 @@ function dispatch(action, el, e) {
       if (state.meet.sharing) updateShareView();
       break;
     }
+
+    case 'draw-color':
+      state.draw.color = el.dataset.color || '#ef4444';
+      state.draw.stampMode = false;
+      syncDrawTools(); sound.playAny(['sparkle','pop']); sparkleBurst(x, y, 3);
+      break;
+
+    case 'draw-size':
+      state.draw.size = (state.draw.size + 1) % DRAW_SIZES.length;
+      syncDrawTools(); sound.play(['boop','pop','bloop'][state.draw.size]);
+      break;
+
+    case 'draw-stamp':
+      // first tap turns stickers on; each tap after that picks the next sticker
+      if (state.draw.stampMode) state.draw.stamp = (state.draw.stamp + 1) % DRAW_STAMPS.length;
+      state.draw.stampMode = true;
+      syncDrawTools(); sound.playAny(['sparkle','chime']); sparkleBurst(x, y, 3);
+      break;
+
+    case 'draw-new':
+      if (finishDrawing()) sparkleBurst(x, y, 6);
+      break;
+
+    case 'draw-open':
+      openDrawing(parseInt(el.dataset.index, 10));
+      sound.play('whir');
+      break;
 
     case 'run-job': {
       var idx = parseInt(el.dataset.kind, 10);
@@ -1333,6 +1645,11 @@ function flushBurst() {
     var input = document.getElementById('term-input');
     if (input) input.value = '';
     startJob(pickJob(b.text || String(b.keys)));   // always succeeds; no failure path
+    return;
+  }
+  if (b.world === 'draw') {
+    if (b.back && !b.text) { sound.play('nudge'); return; }
+    stampFromBurst(b.text, b.keys);
     return;
   }
   if (b.world === 'call') {
@@ -1483,6 +1800,7 @@ syncDocsButtons();
 syncMeet();
 renderJobs();
 scheduleIdleCue();
+setupDraw();
 setupTouchGuards();
 registerOffline();
 </script>
