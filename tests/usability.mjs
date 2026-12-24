@@ -55,3 +55,29 @@ export async function runOneNavigation({ boot, key, click, $, wait, ok }) {
   ok($(w, '#world-badge-icon').textContent === '📦' && $(w, '#world-badge-name').textContent === 'Parcels', 'the top bar names the world that is open');
   ok($(w, '#bar-parcels').classList.contains('active'), 'the dock shows the open world');
 }
+
+// Draw: turning the tablet keeps the whole page instead of cropping it.
+export async function runDrawKeepsWholePage({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-draw'));
+  const c = $(w, '#draw-canvas');
+  let rect = { left: 0, top: 0, width: 800, height: 400 };
+  c.getBoundingClientRect = () => rect;
+  w.eval('sizeDrawCanvas()');
+  const pe = (type, x, y) => { const e = new w.MouseEvent(type, { bubbles: true, clientX: x, clientY: y }); e.pointerId = 7; return e; };
+  c.dispatchEvent(pe('pointerdown', 700, 50));
+  c.dispatchEvent(pe('pointermove', 760, 80));
+  c.dispatchEvent(pe('pointerup', 760, 80));
+  rect = { left: 0, top: 0, width: 400, height: 700 };      // turned upright
+  w.eval('sizeDrawCanvas()');
+  const page = () => w.eval('drawPage ? [drawPage.width, drawPage.height] : null');
+  const p1 = page();
+  ok(p1 && p1[0] >= 800 && p1[1] >= 400, 'turning the tablet keeps the part of the drawing that no longer fits');
+  rect = { left: 0, top: 0, width: 800, height: 400 };      // turned back
+  w.eval('sizeDrawCanvas()');
+  const p2 = page();
+  ok(p2 && p2[0] >= 800 && p2[1] >= 700, 'turning back keeps both shapes of the page');
+  click(w, $(w, '#draw-new'));
+  ok(w.eval('drawPage') === null, 'New page starts a fresh whole page');
+}
