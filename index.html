@@ -146,9 +146,12 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 }
 #paper-world{display:none;flex-direction:column}
 #paper-world.active{display:flex}
-.docs-write.sz-1{font-size:18px}
-.docs-write.sz-2{font-size:26px}
-.docs-write.sz-3{font-size:36px}
+/* big enough that every key she presses shows from across the room */
+.docs-write.sz-1{font-size:28px}
+.docs-write.sz-2{font-size:38px}
+.docs-write.sz-3{font-size:52px}
+/* stickers come out bigger than the letters around them, without breaking the ruled lines */
+.docs-sticker{font-size:1.5em;line-height:1;vertical-align:-.12em;font-style:normal;font-weight:normal}
 
 /* === TERMINAL WORLD: LITTLE HACKER CONSOLE === */
 #terminal-world{background:radial-gradient(ellipse at 50% 40%,#04140a 0%,#010603 70%,#000 100%);
@@ -311,6 +314,7 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 .gu-cancel{min-height:48px;border-radius:12px;border:none;background:none;color:rgba(255,255,255,.6);font-size:15px;cursor:pointer}
 .pp-row.pp-fs-exit .pp-btn{background:#2563eb;border-color:#3b82f6}
 .pp-note{font-size:12px;color:rgba(255,255,255,.5);line-height:1.4}
+.pp-btn.is-on{background:#16a34a;border-color:#22c55e;color:#fff}
 
 /* === UI POLISH (2026-12-20) === */
 body,#home-screen,#call-world,#parcels-world,.pp-card,.gu-card{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -660,6 +664,21 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   .home-kbd{font-size:40px;margin:0}
 }
 
+/* === USABILITY PASS (2026-12-24) === */
+/* Every tool stays on screen: the Notes and Draw toolbars wrap onto a second row
+   instead of hiding stickers, the eraser and New page behind a sideways scroll. */
+#paper-world .docs-toolbar,#draw-world .draw-tools{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:10px}
+#draw-world .draw-tools{padding:12px 14px}
+@media (max-width:820px){
+  /* stickers (Notes) and brush, sticker, New page (Draw) get their own row */
+  #paper-world .docs-sep,#draw-world .draw-sep{flex-basis:100%;height:0;margin:0;background:none}
+  #paper-world .docs-toolbar,#draw-world .draw-tools{row-gap:5px}   /* the empty divider row counts twice */
+}
+@media (max-width:600px){
+  #draw-world .draw-tools{gap:8px;row-gap:4px;padding:10px}
+  #draw-world .pot{width:44px;height:44px;min-width:44px}
+}
+
 /* === Z-INDEX STACK === */
 #home-screen{z-index:100}
 #chrome-frame{z-index:50}
@@ -891,7 +910,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
-    <div class="pp-row"><span>Fullscreen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Toggle</button></div>
+    <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
     <div class="pp-row"><span>Session</span><button class="pp-btn danger" id="pp-reset" data-action="pp-reset">Reset session</button></div>
     <div class="pp-row" id="pp-confirm">
       <span>Clear this session's work?</span>
@@ -935,7 +954,7 @@ var sound = {
     if (masterGain) { try { masterGain.gain.value = v; } catch(e) {} }
   },
   playAny: function(names) { this.play(names[Math.floor(Math.random() * names.length)]); },
-  play: function(name) {
+  play: function(name, seed) {
     if (!this.enabled) return;
     if (!audioUnlocked) return;           // stays silent until a gesture unlocks audio
     this.unlock();
@@ -963,7 +982,7 @@ var sound = {
         case 'whir': o.type='triangle'; o.frequency.setValueAtTime(220,now); o.frequency.linearRampToValueAtTime(440,now+.25); g.gain.setValueAtTime(.07,now); g.gain.exponentialRampToValueAtTime(.001,now+.28); o.start(now); o.stop(now+.28); break;
         case 'done': [784,988,1175,1568].forEach(function(f,i){ blip(f, i*.06, .2, .1, 'sine'); }); break;
         case 'tick': o.type='square'; o.frequency.value=1200+Math.random()*260; g.gain.setValueAtTime(.05,now); g.gain.exponentialRampToValueAtTime(.001,now+.05); o.start(now); o.stop(now+.05); break;
-        case 'type': [520,610].forEach(function(f,i){ blip(f, i*.04, .09, .07, 'square'); }); break;
+        case 'type': typeTune(seed).forEach(function(f,i){ blip(f, i*.06, .12, .08, 'triangle'); }); break;
         case 'nudge': o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.linearRampToValueAtTime(660,now+.1); g.gain.setValueAtTime(.08,now); g.gain.exponentialRampToValueAtTime(.001,now+.14); o.start(now); o.stop(now+.14); break;
         case 'sparkle': o.frequency.value=1047; g.gain.setValueAtTime(.15,now); g.gain.exponentialRampToValueAtTime(.001,now+.15); o.start(now); o.stop(now+.15); break;
         case 'happy': [523,659,784,1047].forEach(function(f,i){ blip(f, i*.08, .15, .12, 'sine'); }); break;
@@ -982,6 +1001,18 @@ var sound = {
     } catch(e) {}
   }
 };
+
+// Typing in Notes sings her letters: each letter has its own note on a friendly
+// scale (C D E G A C D), so the same word always plays the same little tune and
+// a new word sounds new. At most three notes, so a long smash stays short.
+var TYPE_NOTES = [523, 587, 659, 784, 880, 1047, 1175];
+function typeTune(text) {
+  var letters = String(text || '').replace(/\s+/g, '').slice(0, 3);
+  if (!letters) return [520, 610];
+  var out = [];
+  for (var i = 0; i < letters.length; i++) out.push(TYPE_NOTES[letters.toLowerCase().charCodeAt(i) % TYPE_NOTES.length]);
+  return out;
+}
 
 // ===== CENTRAL STATE (authoritative; the DOM is rendered from it) =====
 var state = {
@@ -1015,12 +1046,20 @@ function loadSettings() {
 function saveSettings() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state.settings)); } catch(e) {}
 }
+// A parent setting reads as a switch: green "On" or grey "Off", and says so to screen readers.
+function setSwitch(id, on) {
+  var b = document.getElementById(id);
+  if (!b) return;
+  b.textContent = on ? 'On' : 'Off';
+  b.classList.toggle('is-on', !!on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
 function applySettings() {
   sound.enabled = state.settings.soundOn;
   sound.setVolume(state.settings.volume);          // no AudioContext created here
   document.body.classList.toggle('calm', state.settings.calm);
-  var b = document.getElementById('pp-sound'); if (b) b.textContent = state.settings.soundOn ? 'On' : 'Off';
-  var c = document.getElementById('pp-calm');  if (c) c.textContent = state.settings.calm ? 'On' : 'Off';
+  setSwitch('pp-sound', state.settings.soundOn);
+  setSwitch('pp-calm', state.settings.calm);
   var v = document.getElementById('pp-volume'); if (v) v.value = String(Math.round(state.settings.volume * 100));
 }
 
@@ -1217,13 +1256,17 @@ function syncDocsButtons() {
   if (a) { a.classList.remove('sz-1','sz-2','sz-3'); a.classList.add('sz-' + state.docs.size); }
 }
 // Burst typing: builds nodes with textContent only, honouring the latched format.
-function typeIntoDocs(text) {
+function typeIntoDocs(text, isSticker) {
   var a = docsArea();
   if (!a || !text) return;
+  // If she was not already in the page, her words go after everything she made so far
+  // (focusing alone can leave the caret at the very start, before her stickers).
+  var wasIn = document.activeElement === a;
   a.focus();
-  if (!selectionInDocs()) caretToEnd();
+  if (!wasIn || !selectionInDocs()) caretToEnd();
   var node = document.createTextNode(text);
   var wrap = node;
+  if (isSticker) { var stEl = document.createElement('span'); stEl.className = 'docs-sticker'; stEl.appendChild(wrap); wrap = stEl; }
   if (state.docs.bold)   { var bEl = document.createElement('b'); bEl.appendChild(wrap); wrap = bEl; }
   if (state.docs.italic) { var iEl = document.createElement('i'); iEl.appendChild(wrap); wrap = iEl; }
   if (state.docs.color)  { var sEl = document.createElement('span'); sEl.style.color = state.docs.color; sEl.appendChild(wrap); wrap = sEl; }
@@ -1245,10 +1288,10 @@ function typeIntoDocs(text) {
 function stickerIntoDocs(emoji) {
   var a = docsArea();
   if (!a || !emoji) return;
-  if (document.activeElement === a) { typeIntoDocs(emoji); return; }
-  var node = document.createTextNode(emoji);
-  var wrap = node;
-  if (state.docs.size > 1) { var big = document.createElement('span'); big.appendChild(wrap); wrap = big; }
+  if (document.activeElement === a) { typeIntoDocs(emoji, true); return; }
+  var wrap = document.createElement('span');
+  wrap.className = 'docs-sticker';
+  wrap.appendChild(document.createTextNode(emoji));
   a.appendChild(wrap);
   state.docs.chars = a.textContent.length; updateDocsCount();
   a.scrollTop = a.scrollHeight;
@@ -2025,7 +2068,11 @@ function grownupCheck() {
 }
 function syncFullscreenRow() {
   var row = document.getElementById('pp-fs-exit-row');
-  if (row) row.style.display = (isFullscreen() || lockState.wanted) && fullscreenSupported() ? '' : 'none';
+  var leaving = (isFullscreen() || lockState.wanted) && fullscreenSupported();
+  if (row) row.style.display = leaving ? '' : 'none';
+  // only one full screen row at a time: "Leave" while it is on, "Turn on" while it is off
+  var onRow = document.getElementById('pp-fs-on-row');
+  if (onRow) onRow.style.display = (!leaving && fullscreenSupported()) ? '' : 'none';
 }
 function leaveFullscreen() {
   lockState.wanted = false; lockState.reenter = false;
@@ -2282,6 +2329,7 @@ function dispatch(action, el, e) {
     case 'pp-fullscreen':
       if (isFullscreen()) leaveFullscreen();
       else { lockState.wanted = true; tryFullscreen(); }
+      syncFullscreenRow();
       break;
 
     case 'pp-fs-exit':
@@ -2382,7 +2430,7 @@ function flushBurst() {
 
   if (b.world === 'paper') {
     if (b.back && !b.text) { backspaceDocs(b.back); sound.play('boop'); }
-    else if (b.text) { typeIntoDocs(b.text); sound.play('type'); }
+    else if (b.text) { typeIntoDocs(b.text); sound.play('type', b.text); }
     else { sound.play('nudge'); sparkleBurst(window.innerWidth/2, window.innerHeight/2, 2); }
     return;
   }

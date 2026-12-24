@@ -1,4 +1,5 @@
 // Feature tests, run by tests/smoke.mjs.
+export * from './usability.mjs';
 export async function run({ boot, key, click, $, wait, ok }) {
   // ---- Draw ----
   {
@@ -139,4 +140,16 @@ export async function runFreshPass({ boot, key, click, $, wait, ok }) {
   ok($(w, '#scanner').classList.contains('beam'), 'the scanner shines when a parcel is scanned');
   click(w, $(w, '#tab-call'));
   ok($(w, '.live-badge').textContent.includes('LIVE'), 'the call shows a green LIVE pill');
+}
+
+export async function runTypeTune({ boot, ok }) {
+  const { window: w } = boot();
+  const tune = t => JSON.stringify(w.eval('typeTune(' + JSON.stringify(t) + ')'));
+  const scale = w.eval('TYPE_NOTES');
+  ok(tune('cat') === tune('cat'), 'the same word in Notes always plays the same tune');
+  ok(tune('cat') !== tune('dog'), 'a different word plays a different tune');
+  ok(tune('Cat') === tune('cat'), 'capital letters sing the same notes');
+  const long = w.eval('typeTune("asdfghjkl")');
+  ok(long.length === 3 && long.every(f => scale.includes(f)), 'a long smash plays at most three notes, all on the scale');
+  ok(w.eval('typeTune("   ").length') === 2, 'only spaces still makes a typing sound');
 }
