@@ -1,7 +1,7 @@
 {
   "name": "BeezyKidz",
   "short_name": "BeezyKidz",
-  "description": "A pretend work computer for little hands. No account, no tracking, works offline.",
+  "description": "A pretend work computer for little hands. No account, no personal data, works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
