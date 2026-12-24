@@ -903,6 +903,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   </div>
 </div>
 
+<script defer src="/_vercel/insights/script.js"></script>
 <script>
 'use strict';
 // ===== AUDIO ENGINE (Web Audio synthesis; lazily unlocked by a real gesture) =====
@@ -1123,9 +1124,26 @@ function celebrateWork() {
   }
 }
 
+// ===== USAGE (grown-up approved) =====
+// Counts app opens and which world is opened, through Vercel Web Analytics on this
+// same site. No cookies, no names, nothing typed or drawn, no query strings.
+var USAGE_WORLDS = ['paper','terminal','draw','parcels','call'];
+var usageLast = '';
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va('beforeSend', function (ev) {
+  try { var u = new URL(ev.url); u.search = ''; u.hash = ''; ev.url = u.toString(); } catch (e) {}
+  return ev;
+});
+function usageWorld(world) {
+  if (USAGE_WORLDS.indexOf(world) < 0 || world === usageLast) return;
+  usageLast = world;
+  window.va('pageview', { route: '/world/' + world, path: '/world/' + world });
+}
+
 // ===== WORLD SWITCHING =====
 function switchWorld(world) {
   flushBurst();                                   // never lose pending input
+  usageWorld(world);
   var cf = document.getElementById('chrome-frame');
   if (cf) cf.classList.add('visible');
   document.querySelectorAll('.world').forEach(function(el){ el.classList.remove('active'); });
