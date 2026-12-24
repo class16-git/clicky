@@ -682,6 +682,31 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 /* === REDESIGN: SWIPE THE BELT (2026-12-24) === */
 .belt-row{touch-action:none}
 
+/* === REDESIGN: CLEARER SIGNALS (2026-12-24) === */
+/* The start screen shows the desk look that is picked: Daylight is a light sky. */
+body:not(.theme-space) #home-screen{background:radial-gradient(ellipse at 50% 25%,#fffdf5 0%,#e0f2fe 55%,#c7e3fb 100%)}
+body:not(.theme-space) #home-screen .stars{display:none}
+body:not(.theme-space) #home-screen .aurora{background:radial-gradient(ellipse at 50% 0%,rgba(255,214,102,.35) 0%,transparent 55%)}
+body:not(.theme-space) .home-title{color:#1e1b4b}
+body:not(.theme-space) .home-sub{color:#475569}
+body:not(.theme-space) .home-footer{color:#64748b}
+body:not(.theme-space) .pill{background:rgba(255,255,255,.75);border-color:#cbd5e1;color:#334155}
+body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#0369a1;box-shadow:0 0 0 2px rgba(2,132,199,.25)}
+.pp-pair{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* Call: colleagues wave only when someone actually waves. */
+.meet-wave{opacity:0;transition:opacity .2s}
+.meet-wave.go{opacity:1}
+
+/* === REDESIGN: ONE NAVIGATION (2026-12-24) === */
+/* The big colour-coded dock is the only way between worlds on every screen size.
+   The top bar no longer repeats it as small text tabs: it shows where she is
+   (icon, plus the name on wider screens for the grown-up) and the grown-up lock,
+   far from the buttons a child taps. */
+.chrome-tab{display:none!important}
+.world-badge{display:flex;align-items:center;gap:10px;padding:0 6px}
+.world-badge .wb-name{font-size:17px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.2px}
+@media (max-width:600px){ .world-badge .wb-name{display:none} }
+
 /* === Z-INDEX STACK === */
 #home-screen{z-index:100}
 #chrome-frame{z-index:50}
@@ -702,7 +727,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 
   <button class="home-kbd" id="home-kbd-btn" data-action="enter" aria-label="Start working">⌨️</button>
   <h1 class="home-title">BeezyKidz</h1>
-  <p class="home-sub">Like Daddy's computer! ⌨️</p>
+  <p class="home-sub">Like a grown-up's computer! ⌨️</p>
   <button class="home-btn" id="home-enter-btn" data-action="enter">START WORKING! ⌨️ ✨</button>
   <div class="home-pills">
     <button class="pill active" id="pill-daylight" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button>
@@ -720,7 +745,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <div class="cdot cdot-y"></div>
       <div class="cdot cdot-g"></div>
     </div>
-    <div class="world-badge" id="world-badge" aria-hidden="true">📄</div>
+    <div class="world-badge" id="world-badge" aria-hidden="true"><span class="wb-icon" id="world-badge-icon">📄</span><span class="wb-name" id="world-badge-name">Notes</span></div>
     <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
@@ -913,6 +938,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
+    <div class="pp-row"><span>Desk look</span><span class="pp-pair"><button class="pp-btn" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button><button class="pp-btn" data-action="theme" data-theme="space" aria-label="Space desk">Space 🌌</button></span></div>
     <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
     <div class="pp-row"><span>Session</span><button class="pp-btn danger" id="pp-reset" data-action="pp-reset">Reset session</button></div>
     <div class="pp-row" id="pp-confirm">
@@ -1028,7 +1054,7 @@ var state = {
   parcels:  { belt:[], truck:[], delivered:0, seq:0, sending:false },
   draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
   session:  { celebrated:false, lastInteraction:Date.now() },
-  settings: { soundOn:true, volume:0.7, calm:false }
+  settings: { soundOn:true, volume:0.7, calm:false, theme:'daylight' }
 };
 
 // live timers, so a session reset can cancel every pending effect
@@ -1044,6 +1070,7 @@ function loadSettings() {
     if (typeof v.soundOn === 'boolean') state.settings.soundOn = v.soundOn;
     if (typeof v.volume === 'number') state.settings.volume = Math.max(0, Math.min(1, v.volume));
     if (typeof v.calm === 'boolean') state.settings.calm = v.calm;
+    if (v.theme === 'space' || v.theme === 'daylight') state.settings.theme = v.theme;
   } catch(e) {}
 }
 function saveSettings() {
@@ -1057,12 +1084,26 @@ function setSwitch(id, on) {
   b.classList.toggle('is-on', !!on);
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+// One desk look for the start screen and every world, picked on the start screen or in
+// Parent settings, and remembered with the other parent settings.
+function applyTheme(theme) {
+  theme = theme === 'space' ? 'space' : 'daylight';
+  state.theme = theme;
+  document.body.classList.toggle('theme-space', theme === 'space');
+  document.querySelectorAll('[data-action="theme"]').forEach(function(p) {
+    var on = p.dataset.theme === theme;
+    p.classList.toggle('active', on);
+    if (p.classList.contains('pp-btn')) p.classList.toggle('is-on', on);
+    p.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 function applySettings() {
   sound.enabled = state.settings.soundOn;
   sound.setVolume(state.settings.volume);          // no AudioContext created here
   document.body.classList.toggle('calm', state.settings.calm);
   setSwitch('pp-sound', state.settings.soundOn);
   setSwitch('pp-calm', state.settings.calm);
+  applyTheme(state.settings.theme);
   var v = document.getElementById('pp-volume'); if (v) v.value = String(Math.round(state.settings.volume * 100));
 }
 
@@ -1198,8 +1239,11 @@ function switchWorld(world) {
   var bar = document.getElementById('bar-' + world);
   if (bar) bar.classList.add('active');
   state.world = world;
-  var badge = document.getElementById('world-badge');
-  if (badge) badge.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  // the top bar says where she is; the dock below is the one place to move
+  var bIcon = document.getElementById('world-badge-icon');
+  if (bIcon) bIcon.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  var bName = document.getElementById('world-badge-name');
+  if (bName) bName.textContent = { paper:'Notes', terminal:'Terminal', draw:'Draw', parcels:'Parcels', call:'Call' }[world] || '';
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
   else if (world === 'parcels') initParcels();
@@ -1402,7 +1446,7 @@ function renderMission() {
     var b = document.createElement('span');
     var done = i < state.terminal.step;
     b.className = 'hk-step' + (done ? ' done' : '');
-    b.textContent = done ? '🔓' : '🔒';
+    b.textContent = done ? '⭐' : '☆';   // stars, so the only lock on screen is the grown-up's
     st.appendChild(b);
   }
 }
@@ -1579,31 +1623,56 @@ var drawStrokes = {};                               // pointerId -> {x, y, hue}
 var drawHue = 0;
 function drawCanvas() { return document.getElementById('draw-canvas'); }
 function drawCtx() { var c = drawCanvas(); return c ? c.getContext('2d') : null; }
+// The whole page she has drawn on, kept off screen. When the tablet turns, the easel
+// gets narrower or shorter; whatever no longer fits waits here and comes back when
+// there is room again, instead of being cut off for good.
+var drawPage = null, drawPageDpr = 1;
+function drawDpr() { return Math.min(window.devicePixelRatio || 1, 2); }
+function keepDrawPage(c) {
+  if (!c || !c.width || !c.height) return;
+  try {
+    var dpr = drawDpr();
+    if (drawPage && drawPageDpr !== dpr) drawPage = null;      // screen density changed: start the copy afresh
+    var w = Math.max(drawPage ? drawPage.width : 0, c.width);
+    var h = Math.max(drawPage ? drawPage.height : 0, c.height);
+    if (!drawPage || drawPage.width < w || drawPage.height < h) {
+      var n = document.createElement('canvas');
+      n.width = w; n.height = h;
+      var nx = n.getContext('2d');
+      nx.fillStyle = '#ffffff'; nx.fillRect(0, 0, w, h);
+      if (drawPage) nx.drawImage(drawPage, 0, 0);
+      drawPage = n; drawPageDpr = dpr;
+    }
+    drawPage.getContext('2d').drawImage(c, 0, 0);                // what is on screen is the newest truth
+  } catch(e) {}
+}
+// The whole page as a picture (for the gallery and the call), not just the part on screen.
+function drawPageUrl() {
+  var c = drawCanvas();
+  if (!c) return '';
+  keepDrawPage(c);
+  try { return (drawPage || c).toDataURL('image/png'); } catch(e) {}
+  try { return c.toDataURL('image/png'); } catch(e) { return ''; }
+}
 // Size the bitmap to the element, keeping whatever was already drawn.
 function sizeDrawCanvas() {
   var c = drawCanvas();
   if (!c || !c.getBoundingClientRect) return;
   var r = c.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var dpr = drawDpr();
   var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (c.width === w && c.height === h) return;
-  var keep = null;
-  try {
-    if (c.width && c.height && state.draw.marks) {
-      keep = document.createElement('canvas');
-      keep.width = c.width; keep.height = c.height;
-      keep.getContext('2d').drawImage(c, 0, 0);
-    }
-  } catch(e) { keep = null; }
+  if (state.draw.marks) keepDrawPage(c);
   c.width = w; c.height = h;
   var ctx = c.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width, r.height);
-  if (keep) { try { ctx.drawImage(keep, 0, 0, keep.width / dpr, keep.height / dpr); } catch(e) {} }
+  if (drawPage && state.draw.marks) { try { ctx.drawImage(drawPage, 0, 0, drawPage.width / dpr, drawPage.height / dpr); } catch(e) {} }
 }
 function clearDrawCanvas() {
   var c = drawCanvas(), ctx = drawCtx();
+  drawPage = null;
   if (!c || !ctx) return;
   var r = c.getBoundingClientRect ? c.getBoundingClientRect() : { width: c.width, height: c.height };
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width || c.width, r.height || c.height);
@@ -1703,8 +1772,7 @@ function finishDrawing() {
   var c = drawCanvas();
   if (!c) return false;
   if (!state.draw.marks) { sound.play('nudge'); return false; }
-  var url = '';
-  try { url = c.toDataURL('image/png'); } catch(e) {}
+  var url = drawPageUrl();
   state.draw.gallery.push(url);
   while (state.draw.gallery.length > GALLERY_CAP) state.draw.gallery.shift();
   renderGallery(true);
@@ -1736,7 +1804,7 @@ function openDrawing(i) {
   var c = drawCanvas(), ctx = drawCtx();
   if (!c || !ctx) return;
   if (state.draw.marks) {
-    try { state.draw.gallery[i] = c.toDataURL('image/png'); } catch(e) {}
+    state.draw.gallery[i] = drawPageUrl();
   } else {
     state.draw.gallery.splice(i, 1);
   }
@@ -1745,8 +1813,21 @@ function openDrawing(i) {
   if (!url) return;
   var img = new Image();
   img.onload = function() {
-    var r = c.getBoundingClientRect();
-    try { ctx.drawImage(img, 0, 0, r.width, r.height); } catch(e) {}
+    // back on the easel at its own size (not squashed to fit), with the whole page kept
+    var dpr = drawDpr();
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    try {
+      if (w && h) {
+        var n = document.createElement('canvas');
+        n.width = w; n.height = h;
+        n.getContext('2d').drawImage(img, 0, 0);
+        drawPage = n; drawPageDpr = dpr;
+        ctx.drawImage(img, 0, 0, w / dpr, h / dpr);
+      } else {
+        var r = c.getBoundingClientRect();
+        ctx.drawImage(img, 0, 0, r.width, r.height);
+      }
+    } catch(e) {}
     state.draw.marks = Math.max(1, state.draw.marks);
   };
   img.src = url;
@@ -1770,7 +1851,7 @@ function stampFromBurst(text, keys) {
 }
 function latestDrawingUrl() {
   var c = drawCanvas();
-  if (c && state.draw.marks) { try { return c.toDataURL('image/png'); } catch(e) {} }
+  if (c && state.draw.marks) { var u = drawPageUrl(); if (u) return u; }
   return state.draw.gallery.length ? state.draw.gallery[state.draw.gallery.length - 1] : '';
 }
 
@@ -2216,10 +2297,8 @@ function dispatch(action, el, e) {
       break;
 
     case 'theme': {
-      var theme = el.dataset.theme || 'daylight';
-      state.theme = theme;
-      document.body.classList.toggle('theme-space', theme === 'space');
-      document.querySelectorAll('.pill').forEach(function(p){ p.classList.toggle('active', p === el); });
+      state.settings.theme = el.dataset.theme === 'space' ? 'space' : 'daylight';
+      applyTheme(state.settings.theme); saveSettings();
       sound.playAny(['sparkle','chime']); sparkleBurst(x, y, 3);
       break;
     }

@@ -80,6 +80,7 @@ Inside:
 
 - 🔊 Sound on/off and volume
 - 🌙 Calm mode (reduced motion, calmer feedback)
+- ☀️ Desk look: Daylight or Space (also on the start screen, which shows the look that is picked)
 - 📺 Fullscreen
 
 **Full screen stays on.** If the browser drops full screen by itself (Esc, a swipe), the

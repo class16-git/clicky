@@ -69,3 +69,60 @@ export async function runParcelSwipe({ boot, key, click, $, wait, ok }) {
   click(w, slots()[0]);
   ok(w.eval('state.parcels.truck.length') === 4, 'a plain tap still scans a parcel');
 }
+
+// Clearer signals: the start screen shows the picked look, Parent settings can change it,
+// the Terminal uses stars (the only lock is the grown-up's), and waves show only when waving.
+export async function runClearerSignals({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  const css = [...w.document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/body:not\(\.theme-space\) #home-screen\{background/.test(css), 'the start screen looks like the Daylight desk when Daylight is picked');
+  ok(/\.meet-wave\{opacity:0/.test(css), 'colleagues do not show a wave before anyone waves');
+  ok(!/Daddy/.test($(w, '.home-sub').textContent), 'the start line fits any grown-up');
+  click(w, $(w, '#pill-space'));
+  ok(w.document.body.classList.contains('theme-space') && $(w, '#pill-space').classList.contains('active'), 'picking Space on the start screen switches the look');
+  ok(JSON.parse(w.localStorage.getItem('clickety.parent') || '{}').theme === 'space', 'the picked look is remembered with the parent settings');
+  const ppDay = $(w, '#parent-panel [data-theme="daylight"]');
+  ok(!!ppDay, 'Parent settings can change the desk look');
+  click(w, ppDay);
+  ok(!w.document.body.classList.contains('theme-space') && $(w, '#pill-daylight').classList.contains('active') && ppDay.classList.contains('is-on'), 'changing the look in Parent settings updates every switch');
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-terminal'));
+  ok([...w.document.querySelectorAll('.hk-step')].every(s => s.textContent === '☆'), 'Terminal mission steps are stars, not locks');
+}
+
+// One navigation: the dock moves between worlds, the top bar only says where she is.
+export async function runOneNavigation({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  const css = [...w.document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/\.chrome-tab\{display:none!important\}/.test(css), 'the small top tabs no longer repeat the dock');
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#bar-parcels'));
+  ok($(w, '#world-badge-icon').textContent === '📦' && $(w, '#world-badge-name').textContent === 'Parcels', 'the top bar names the world that is open');
+  ok($(w, '#bar-parcels').classList.contains('active'), 'the dock shows the open world');
+}
+
+// Draw: turning the tablet keeps the whole page instead of cropping it.
+export async function runDrawKeepsWholePage({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-draw'));
+  const c = $(w, '#draw-canvas');
+  let rect = { left: 0, top: 0, width: 800, height: 400 };
+  c.getBoundingClientRect = () => rect;
+  w.eval('sizeDrawCanvas()');
+  const pe = (type, x, y) => { const e = new w.MouseEvent(type, { bubbles: true, clientX: x, clientY: y }); e.pointerId = 7; return e; };
+  c.dispatchEvent(pe('pointerdown', 700, 50));
+  c.dispatchEvent(pe('pointermove', 760, 80));
+  c.dispatchEvent(pe('pointerup', 760, 80));
+  rect = { left: 0, top: 0, width: 400, height: 700 };      // turned upright
+  w.eval('sizeDrawCanvas()');
+  const page = () => w.eval('drawPage ? [drawPage.width, drawPage.height] : null');
+  const p1 = page();
+  ok(p1 && p1[0] >= 800 && p1[1] >= 400, 'turning the tablet keeps the part of the drawing that no longer fits');
+  rect = { left: 0, top: 0, width: 800, height: 400 };      // turned back
+  w.eval('sizeDrawCanvas()');
+  const p2 = page();
+  ok(p2 && p2[0] >= 800 && p2[1] >= 700, 'turning back keeps both shapes of the page');
+  click(w, $(w, '#draw-new'));
+  ok(w.eval('drawPage') === null, 'New page starts a fresh whole page');
+}
