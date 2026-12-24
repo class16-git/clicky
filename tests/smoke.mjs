@@ -70,8 +70,28 @@ const $ = (w, s) => w.document.querySelector(s);
 // ---- parent panel ----
 {
   const { window: w } = boot();
-  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'P', ctrlKey: true, shiftKey: true, bubbles: true }));
-  ok($(w, '#parent-panel').classList.contains('on'), 'Ctrl+Shift+P opens the parent panel');
+  const ctrlP = () => w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'P', ctrlKey: true, shiftKey: true, bubbles: true }));
+  ctrlP();
+  ok($(w, '#grownup').classList.contains('on') && !$(w, '#parent-panel').classList.contains('on'), 'Ctrl+Shift+P asks the grown-up sum first');
+  String(w.eval('lockState.q.answer')).split('').forEach(d => key(w, d));
+  key(w, 'Enter');
+  ok($(w, '#parent-panel').classList.contains('on'), 'the right sum after Ctrl+Shift+P opens the parent panel');
+  ctrlP();
+  ok(!$(w, '#parent-panel').classList.contains('on'), 'Ctrl+Shift+P closes the parent panel');
+}
+
+// ---- two-corner hold asks the sum, never opens the panel directly ----
+{
+  const { window: w } = boot();
+  const W = w.innerWidth;
+  const pd = (id, x) => {   // jsdom has no PointerEvent, so give a mouse event the pointer fields
+    const ev = new w.MouseEvent('pointerdown', { clientX: x, clientY: 20, bubbles: true });
+    Object.defineProperty(ev, 'pointerId', { value: id });
+    w.document.dispatchEvent(ev);
+  };
+  pd(1, 5); pd(2, W - 5);
+  await wait(2150);
+  ok($(w, '#grownup').classList.contains('on') && !$(w, '#parent-panel').classList.contains('on'), 'two-corner hold asks the grown-up sum, not the panel');
 }
 
 // ---- every button has a name and every world has a tab and dock button ----

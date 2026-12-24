@@ -883,7 +883,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   </div>
 </div>
 
-<!-- PARENT PANEL (adults only: the grown-up check, a two-corner 2s hold, or Ctrl+Shift+P) -->
+<!-- PARENT PANEL (adults only: always behind the grown-up check; the 🔒, a two-corner 2s hold or Ctrl+Shift+P ask it) -->
 <div id="parent-panel" aria-hidden="true">
   <div class="pp-card">
     <div class="pp-title">Parent settings</div>
@@ -2411,9 +2411,11 @@ function feedBurst(e) {
 function setupKeyboard() {
   document.addEventListener('keydown', function(e) {
     // adult shortcut, deliberately outside the child keyboard model
+    // It asks the grown-up sum first, so it is never a way out of full screen on its own.
     if (e.ctrlKey && e.shiftKey && (e.key === 'P' || e.key === 'p')) {
       e.preventDefault();
-      setParentPanel(!parentPanelOpen());
+      if (parentPanelOpen()) setParentPanel(false);
+      else if (!grownupOpen()) openGrownup();
       return;
     }
     if (parentPanelOpen()) return;
@@ -2446,7 +2448,8 @@ function setupKeyboard() {
 }
 
 // ===== PARENT GESTURE (no overlays: document-level pointer tracking) =====
-// Two simultaneous pointers held 2s, one in each top corner. Nothing is intercepted,
+// Two simultaneous pointers held 2s, one in each top corner, open the grown-up sum
+// (a child holding a tablet by its top corners must not skip it). Nothing is intercepted,
 // so a single tap always reaches whatever is underneath it.
 function setupParentGesture() {
   var pointers = {};
@@ -2467,7 +2470,7 @@ function setupParentGesture() {
       if (pointers[id] === 'right') haveRight = true;
     });
     if (haveLeft && haveRight && ids.length >= 2) {
-      if (!timer) timer = setTimeout(function(){ timer = null; setParentPanel(true); }, 2000);
+      if (!timer) timer = setTimeout(function(){ timer = null; if (!parentPanelOpen() && !grownupOpen()) openGrownup(); }, 2000);
     } else if (timer) { clearTimeout(timer); timer = null; }
   }
   function drop(e) { delete pointers[e.pointerId]; evaluate(); }

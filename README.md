@@ -71,8 +71,9 @@ feel like doing something rather than watching something.
 
 ### Parent panel
 Opened by the small 🔒 in the top bar, which first asks a grown-up sum (like 14 + 17 or
-6 × 8) on a keypad; three wrong answers go quietly back to the desk. Adults can also hold
-two fingers for 2 seconds, one in each top corner, or press **Ctrl + Shift + P**.
+6 × 8) on a keypad; three wrong answers go quietly back to the desk. Holding two fingers
+for 2 seconds, one in each top corner, or pressing **Ctrl + Shift + P** opens the same
+sum, so there is no way into the panel (or out of full screen) without it.
 
 Inside:
 - 🚪 Leave full screen
