@@ -314,6 +314,7 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 .gu-cancel{min-height:48px;border-radius:12px;border:none;background:none;color:rgba(255,255,255,.6);font-size:15px;cursor:pointer}
 .pp-row.pp-fs-exit .pp-btn{background:#2563eb;border-color:#3b82f6}
 .pp-note{font-size:12px;color:rgba(255,255,255,.5);line-height:1.4}
+.pp-btn.is-on{background:#16a34a;border-color:#22c55e;color:#fff}
 
 /* === UI POLISH (2026-12-20) === */
 body,#home-screen,#call-world,#parcels-world,.pp-card,.gu-card{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -909,7 +910,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
-    <div class="pp-row"><span>Fullscreen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Toggle</button></div>
+    <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
     <div class="pp-row"><span>Session</span><button class="pp-btn danger" id="pp-reset" data-action="pp-reset">Reset session</button></div>
     <div class="pp-row" id="pp-confirm">
       <span>Clear this session's work?</span>
@@ -1044,12 +1045,20 @@ function loadSettings() {
 function saveSettings() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state.settings)); } catch(e) {}
 }
+// A parent setting reads as a switch: green "On" or grey "Off", and says so to screen readers.
+function setSwitch(id, on) {
+  var b = document.getElementById(id);
+  if (!b) return;
+  b.textContent = on ? 'On' : 'Off';
+  b.classList.toggle('is-on', !!on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
 function applySettings() {
   sound.enabled = state.settings.soundOn;
   sound.setVolume(state.settings.volume);          // no AudioContext created here
   document.body.classList.toggle('calm', state.settings.calm);
-  var b = document.getElementById('pp-sound'); if (b) b.textContent = state.settings.soundOn ? 'On' : 'Off';
-  var c = document.getElementById('pp-calm');  if (c) c.textContent = state.settings.calm ? 'On' : 'Off';
+  setSwitch('pp-sound', state.settings.soundOn);
+  setSwitch('pp-calm', state.settings.calm);
   var v = document.getElementById('pp-volume'); if (v) v.value = String(Math.round(state.settings.volume * 100));
 }
 
@@ -2041,7 +2050,11 @@ function grownupCheck() {
 }
 function syncFullscreenRow() {
   var row = document.getElementById('pp-fs-exit-row');
-  if (row) row.style.display = (isFullscreen() || lockState.wanted) && fullscreenSupported() ? '' : 'none';
+  var leaving = (isFullscreen() || lockState.wanted) && fullscreenSupported();
+  if (row) row.style.display = leaving ? '' : 'none';
+  // only one full screen row at a time: "Leave" while it is on, "Turn on" while it is off
+  var onRow = document.getElementById('pp-fs-on-row');
+  if (onRow) onRow.style.display = (!leaving && fullscreenSupported()) ? '' : 'none';
 }
 function leaveFullscreen() {
   lockState.wanted = false; lockState.reenter = false;
@@ -2298,6 +2311,7 @@ function dispatch(action, el, e) {
     case 'pp-fullscreen':
       if (isFullscreen()) leaveFullscreen();
       else { lockState.wanted = true; tryFullscreen(); }
+      syncFullscreenRow();
       break;
 
     case 'pp-fs-exit':

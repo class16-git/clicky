@@ -108,7 +108,7 @@ const $ = (w, s) => w.document.querySelector(s);
 }
 
 // ---- extra per-feature tests are appended below by later changes ----
-const extra = await import('./features.mjs').catch(() => null);
+const extra = await import('./features.mjs').catch(e => { ok(false, 'feature tests load: ' + e.message); return null; });
 if (extra) {
   for (const [name, fn] of Object.entries(extra)) {
     if (typeof fn === 'function') await fn({ boot, key, click, $, wait, ok });
