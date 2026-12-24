@@ -694,6 +694,16 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
 .meet-wave{opacity:0;transition:opacity .2s}
 .meet-wave.go{opacity:1}
 
+/* === REDESIGN: ONE NAVIGATION (2026-12-24) === */
+/* The big colour-coded dock is the only way between worlds on every screen size.
+   The top bar no longer repeats it as small text tabs: it shows where she is
+   (icon, plus the name on wider screens for the grown-up) and the grown-up lock,
+   far from the buttons a child taps. */
+.chrome-tab{display:none!important}
+.world-badge{display:flex;align-items:center;gap:10px;padding:0 6px}
+.world-badge .wb-name{font-size:17px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.2px}
+@media (max-width:600px){ .world-badge .wb-name{display:none} }
+
 /* === Z-INDEX STACK === */
 #home-screen{z-index:100}
 #chrome-frame{z-index:50}
@@ -732,7 +742,7 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
       <div class="cdot cdot-y"></div>
       <div class="cdot cdot-g"></div>
     </div>
-    <div class="world-badge" id="world-badge" aria-hidden="true">📄</div>
+    <div class="world-badge" id="world-badge" aria-hidden="true"><span class="wb-icon" id="world-badge-icon">📄</span><span class="wb-name" id="world-badge-name">Notes</span></div>
     <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
@@ -1226,8 +1236,11 @@ function switchWorld(world) {
   var bar = document.getElementById('bar-' + world);
   if (bar) bar.classList.add('active');
   state.world = world;
-  var badge = document.getElementById('world-badge');
-  if (badge) badge.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  // the top bar says where she is; the dock below is the one place to move
+  var bIcon = document.getElementById('world-badge-icon');
+  if (bIcon) bIcon.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  var bName = document.getElementById('world-badge-name');
+  if (bName) bName.textContent = { paper:'Notes', terminal:'Terminal', draw:'Draw', parcels:'Parcels', call:'Call' }[world] || '';
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
   else if (world === 'parcels') initParcels();
@@ -1607,31 +1620,56 @@ var drawStrokes = {};                               // pointerId -> {x, y, hue}
 var drawHue = 0;
 function drawCanvas() { return document.getElementById('draw-canvas'); }
 function drawCtx() { var c = drawCanvas(); return c ? c.getContext('2d') : null; }
+// The whole page she has drawn on, kept off screen. When the tablet turns, the easel
+// gets narrower or shorter; whatever no longer fits waits here and comes back when
+// there is room again, instead of being cut off for good.
+var drawPage = null, drawPageDpr = 1;
+function drawDpr() { return Math.min(window.devicePixelRatio || 1, 2); }
+function keepDrawPage(c) {
+  if (!c || !c.width || !c.height) return;
+  try {
+    var dpr = drawDpr();
+    if (drawPage && drawPageDpr !== dpr) drawPage = null;      // screen density changed: start the copy afresh
+    var w = Math.max(drawPage ? drawPage.width : 0, c.width);
+    var h = Math.max(drawPage ? drawPage.height : 0, c.height);
+    if (!drawPage || drawPage.width < w || drawPage.height < h) {
+      var n = document.createElement('canvas');
+      n.width = w; n.height = h;
+      var nx = n.getContext('2d');
+      nx.fillStyle = '#ffffff'; nx.fillRect(0, 0, w, h);
+      if (drawPage) nx.drawImage(drawPage, 0, 0);
+      drawPage = n; drawPageDpr = dpr;
+    }
+    drawPage.getContext('2d').drawImage(c, 0, 0);                // what is on screen is the newest truth
+  } catch(e) {}
+}
+// The whole page as a picture (for the gallery and the call), not just the part on screen.
+function drawPageUrl() {
+  var c = drawCanvas();
+  if (!c) return '';
+  keepDrawPage(c);
+  try { return (drawPage || c).toDataURL('image/png'); } catch(e) {}
+  try { return c.toDataURL('image/png'); } catch(e) { return ''; }
+}
 // Size the bitmap to the element, keeping whatever was already drawn.
 function sizeDrawCanvas() {
   var c = drawCanvas();
   if (!c || !c.getBoundingClientRect) return;
   var r = c.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var dpr = drawDpr();
   var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (c.width === w && c.height === h) return;
-  var keep = null;
-  try {
-    if (c.width && c.height && state.draw.marks) {
-      keep = document.createElement('canvas');
-      keep.width = c.width; keep.height = c.height;
-      keep.getContext('2d').drawImage(c, 0, 0);
-    }
-  } catch(e) { keep = null; }
+  if (state.draw.marks) keepDrawPage(c);
   c.width = w; c.height = h;
   var ctx = c.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width, r.height);
-  if (keep) { try { ctx.drawImage(keep, 0, 0, keep.width / dpr, keep.height / dpr); } catch(e) {} }
+  if (drawPage && state.draw.marks) { try { ctx.drawImage(drawPage, 0, 0, drawPage.width / dpr, drawPage.height / dpr); } catch(e) {} }
 }
 function clearDrawCanvas() {
   var c = drawCanvas(), ctx = drawCtx();
+  drawPage = null;
   if (!c || !ctx) return;
   var r = c.getBoundingClientRect ? c.getBoundingClientRect() : { width: c.width, height: c.height };
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, r.width || c.width, r.height || c.height);
@@ -1731,8 +1769,7 @@ function finishDrawing() {
   var c = drawCanvas();
   if (!c) return false;
   if (!state.draw.marks) { sound.play('nudge'); return false; }
-  var url = '';
-  try { url = c.toDataURL('image/png'); } catch(e) {}
+  var url = drawPageUrl();
   state.draw.gallery.push(url);
   while (state.draw.gallery.length > GALLERY_CAP) state.draw.gallery.shift();
   renderGallery(true);
@@ -1764,7 +1801,7 @@ function openDrawing(i) {
   var c = drawCanvas(), ctx = drawCtx();
   if (!c || !ctx) return;
   if (state.draw.marks) {
-    try { state.draw.gallery[i] = c.toDataURL('image/png'); } catch(e) {}
+    state.draw.gallery[i] = drawPageUrl();
   } else {
     state.draw.gallery.splice(i, 1);
   }
@@ -1773,8 +1810,21 @@ function openDrawing(i) {
   if (!url) return;
   var img = new Image();
   img.onload = function() {
-    var r = c.getBoundingClientRect();
-    try { ctx.drawImage(img, 0, 0, r.width, r.height); } catch(e) {}
+    // back on the easel at its own size (not squashed to fit), with the whole page kept
+    var dpr = drawDpr();
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    try {
+      if (w && h) {
+        var n = document.createElement('canvas');
+        n.width = w; n.height = h;
+        n.getContext('2d').drawImage(img, 0, 0);
+        drawPage = n; drawPageDpr = dpr;
+        ctx.drawImage(img, 0, 0, w / dpr, h / dpr);
+      } else {
+        var r = c.getBoundingClientRect();
+        ctx.drawImage(img, 0, 0, r.width, r.height);
+      }
+    } catch(e) {}
     state.draw.marks = Math.max(1, state.draw.marks);
   };
   img.src = url;
@@ -1798,7 +1848,7 @@ function stampFromBurst(text, keys) {
 }
 function latestDrawingUrl() {
   var c = drawCanvas();
-  if (c && state.draw.marks) { try { return c.toDataURL('image/png'); } catch(e) {} }
+  if (c && state.draw.marks) { var u = drawPageUrl(); if (u) return u; }
   return state.draw.gallery.length ? state.draw.gallery[state.draw.gallery.length - 1] : '';
 }
 
