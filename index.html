@@ -934,7 +934,7 @@ var sound = {
     if (masterGain) { try { masterGain.gain.value = v; } catch(e) {} }
   },
   playAny: function(names) { this.play(names[Math.floor(Math.random() * names.length)]); },
-  play: function(name) {
+  play: function(name, seed) {
     if (!this.enabled) return;
     if (!audioUnlocked) return;           // stays silent until a gesture unlocks audio
     this.unlock();
@@ -962,7 +962,7 @@ var sound = {
         case 'whir': o.type='triangle'; o.frequency.setValueAtTime(220,now); o.frequency.linearRampToValueAtTime(440,now+.25); g.gain.setValueAtTime(.07,now); g.gain.exponentialRampToValueAtTime(.001,now+.28); o.start(now); o.stop(now+.28); break;
         case 'done': [784,988,1175,1568].forEach(function(f,i){ blip(f, i*.06, .2, .1, 'sine'); }); break;
         case 'tick': o.type='square'; o.frequency.value=1200+Math.random()*260; g.gain.setValueAtTime(.05,now); g.gain.exponentialRampToValueAtTime(.001,now+.05); o.start(now); o.stop(now+.05); break;
-        case 'type': [520,610].forEach(function(f,i){ blip(f, i*.04, .09, .07, 'square'); }); break;
+        case 'type': typeTune(seed).forEach(function(f,i){ blip(f, i*.06, .12, .08, 'triangle'); }); break;
         case 'nudge': o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.linearRampToValueAtTime(660,now+.1); g.gain.setValueAtTime(.08,now); g.gain.exponentialRampToValueAtTime(.001,now+.14); o.start(now); o.stop(now+.14); break;
         case 'sparkle': o.frequency.value=1047; g.gain.setValueAtTime(.15,now); g.gain.exponentialRampToValueAtTime(.001,now+.15); o.start(now); o.stop(now+.15); break;
         case 'happy': [523,659,784,1047].forEach(function(f,i){ blip(f, i*.08, .15, .12, 'sine'); }); break;
@@ -981,6 +981,18 @@ var sound = {
     } catch(e) {}
   }
 };
+
+// Typing in Notes sings her letters: each letter has its own note on a friendly
+// scale (C D E G A C D), so the same word always plays the same little tune and
+// a new word sounds new. At most three notes, so a long smash stays short.
+var TYPE_NOTES = [523, 587, 659, 784, 880, 1047, 1175];
+function typeTune(text) {
+  var letters = String(text || '').replace(/\s+/g, '').slice(0, 3);
+  if (!letters) return [520, 610];
+  var out = [];
+  for (var i = 0; i < letters.length; i++) out.push(TYPE_NOTES[letters.toLowerCase().charCodeAt(i) % TYPE_NOTES.length]);
+  return out;
+}
 
 // ===== CENTRAL STATE (authoritative; the DOM is rendered from it) =====
 var state = {
@@ -2364,7 +2376,7 @@ function flushBurst() {
 
   if (b.world === 'paper') {
     if (b.back && !b.text) { backspaceDocs(b.back); sound.play('boop'); }
-    else if (b.text) { typeIntoDocs(b.text); sound.play('type'); }
+    else if (b.text) { typeIntoDocs(b.text); sound.play('type', b.text); }
     else { sound.play('nudge'); sparkleBurst(window.innerWidth/2, window.innerHeight/2, 2); }
     return;
   }
