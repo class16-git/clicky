@@ -146,9 +146,12 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
 }
 #paper-world{display:none;flex-direction:column}
 #paper-world.active{display:flex}
-.docs-write.sz-1{font-size:18px}
-.docs-write.sz-2{font-size:26px}
-.docs-write.sz-3{font-size:36px}
+/* big enough that every key she presses shows from across the room */
+.docs-write.sz-1{font-size:28px}
+.docs-write.sz-2{font-size:38px}
+.docs-write.sz-3{font-size:52px}
+/* stickers come out bigger than the letters around them, without breaking the ruled lines */
+.docs-sticker{font-size:1.5em;line-height:1;vertical-align:-.12em;font-style:normal;font-weight:normal}
 
 /* === TERMINAL WORLD: LITTLE HACKER CONSOLE === */
 #terminal-world{background:radial-gradient(ellipse at 50% 40%,#04140a 0%,#010603 70%,#000 100%);
@@ -1226,13 +1229,17 @@ function syncDocsButtons() {
   if (a) { a.classList.remove('sz-1','sz-2','sz-3'); a.classList.add('sz-' + state.docs.size); }
 }
 // Burst typing: builds nodes with textContent only, honouring the latched format.
-function typeIntoDocs(text) {
+function typeIntoDocs(text, isSticker) {
   var a = docsArea();
   if (!a || !text) return;
+  // If she was not already in the page, her words go after everything she made so far
+  // (focusing alone can leave the caret at the very start, before her stickers).
+  var wasIn = document.activeElement === a;
   a.focus();
-  if (!selectionInDocs()) caretToEnd();
+  if (!wasIn || !selectionInDocs()) caretToEnd();
   var node = document.createTextNode(text);
   var wrap = node;
+  if (isSticker) { var stEl = document.createElement('span'); stEl.className = 'docs-sticker'; stEl.appendChild(wrap); wrap = stEl; }
   if (state.docs.bold)   { var bEl = document.createElement('b'); bEl.appendChild(wrap); wrap = bEl; }
   if (state.docs.italic) { var iEl = document.createElement('i'); iEl.appendChild(wrap); wrap = iEl; }
   if (state.docs.color)  { var sEl = document.createElement('span'); sEl.style.color = state.docs.color; sEl.appendChild(wrap); wrap = sEl; }
@@ -1254,10 +1261,10 @@ function typeIntoDocs(text) {
 function stickerIntoDocs(emoji) {
   var a = docsArea();
   if (!a || !emoji) return;
-  if (document.activeElement === a) { typeIntoDocs(emoji); return; }
-  var node = document.createTextNode(emoji);
-  var wrap = node;
-  if (state.docs.size > 1) { var big = document.createElement('span'); big.appendChild(wrap); wrap = big; }
+  if (document.activeElement === a) { typeIntoDocs(emoji, true); return; }
+  var wrap = document.createElement('span');
+  wrap.className = 'docs-sticker';
+  wrap.appendChild(document.createTextNode(emoji));
   a.appendChild(wrap);
   state.docs.chars = a.textContent.length; updateDocsCount();
   a.scrollTop = a.scrollHeight;
