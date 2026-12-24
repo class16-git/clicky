@@ -126,3 +126,25 @@ export async function runDrawKeepsWholePage({ boot, key, click, $, wait, ok }) {
   click(w, $(w, '#draw-new'));
   ok(w.eval('drawPage') === null, 'New page starts a fresh whole page');
 }
+
+// Parent settings: where the browser has no full screen (iPhone Safari), say how to get it.
+export async function runFullscreenHomeTip({ boot, $, ok }) {
+  const shown = (w, id) => $(w, '#' + id).style.display !== 'none';
+  {
+    const { window: w } = boot();
+    w.document.documentElement.requestFullscreen = undefined;
+    w.document.documentElement.webkitRequestFullscreen = undefined;
+    w.eval('setParentPanel(true)');
+    ok(shown(w, 'pp-fs-home-row'), 'without full screen the panel says how to add BeezyKidz to the home screen');
+    ok(!shown(w, 'pp-fs-on-row') && !shown(w, 'pp-fs-exit-row'), 'and offers no full screen button that cannot work');
+    w.navigator.standalone = true;
+    w.eval('syncFullscreenRow()');
+    ok(!shown(w, 'pp-fs-home-row'), 'opened from the home screen icon, the tip is not shown');
+  }
+  {
+    const { window: w } = boot();
+    w.document.documentElement.requestFullscreen = () => Promise.resolve();
+    w.eval('setParentPanel(true)');
+    ok(!shown(w, 'pp-fs-home-row') && shown(w, 'pp-fs-on-row'), 'where full screen works, the usual "Turn on" row shows instead');
+  }
+}
