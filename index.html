@@ -679,6 +679,9 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   #draw-world .pot{width:44px;height:44px;min-width:44px}
 }
 
+/* === REDESIGN: SWIPE THE BELT (2026-12-24) === */
+.belt-row{touch-action:none}
+
 /* === REDESIGN: CLEARER SIGNALS (2026-12-24) === */
 /* The start screen shows the desk look that is picked: Daylight is a light sky. */
 body:not(.theme-space) #home-screen{background:radial-gradient(ellipse at 50% 25%,#fffdf5 0%,#e0f2fe 55%,#c7e3fb 100%)}
@@ -1903,6 +1906,45 @@ function renderParcels() {
   }
 }
 function initParcels() { fillBelt(); renderParcels(); }
+// A finger sliding along the belt scans each parcel it passes, the way toddlers
+// swipe before they tap. Each spot on the belt answers once per pass, so a finger
+// resting on one spot does not empty the belt.
+var parcelSwipe = null;            // { id: pointerId, slot: index last scanned or started on }
+var parcelClickMuteUntil = 0;      // a swipe that ends on a parcel does not also count as a tap
+function parcelSlotUnder(e) {
+  var row = document.getElementById('belt-row');
+  if (!row) return -1;
+  var el = null;
+  if (document.elementFromPoint && e.clientX != null) { try { el = document.elementFromPoint(e.clientX, e.clientY); } catch(err) {} }
+  if (!el || !row.contains(el)) el = e.target;
+  var parcel = el && el.closest ? el.closest('.parcel') : null;
+  if (!parcel || !row.contains(parcel)) return -1;
+  return Array.prototype.indexOf.call(row.children, parcel);
+}
+function setupParcelSwipe() {
+  var world = document.getElementById('parcels-world');
+  if (!world) return;
+  world.addEventListener('pointerdown', function(e) {
+    if (state.screen !== 'desk' || state.world !== 'parcels') return;
+    parcelSwipe = { id: e.pointerId, slot: parcelSlotUnder(e) };
+  });
+  world.addEventListener('pointermove', function(e) {
+    if (!parcelSwipe || parcelSwipe.id !== e.pointerId) return;
+    var slot = parcelSlotUnder(e);
+    if (slot < 0 || slot === parcelSwipe.slot) return;
+    parcelSwipe.slot = slot;
+    var row = document.getElementById('belt-row');
+    var el = row && row.children[slot];
+    if (!el) return;
+    if (loadParcel(parseInt(el.dataset.id, 10), null, el.getBoundingClientRect ? el.getBoundingClientRect() : null)) {
+      sparkleBurst(e.clientX || 0, e.clientY || 0, 2);
+      parcelClickMuteUntil = Date.now() + 450;
+    }
+  });
+  ['pointerup','pointercancel'].forEach(function(evt) {
+    world.addEventListener(evt, function(e) { if (parcelSwipe && parcelSwipe.id === e.pointerId) parcelSwipe = null; });
+  });
+}
 function flashScanner() {
   var l = document.getElementById('scan-light');
   if (!l) return;
@@ -2345,6 +2387,7 @@ function dispatch(action, el, e) {
       break;
 
     case 'parcel':
+      if (Date.now() < parcelClickMuteUntil) break;     // the swipe already scanned it
       if (loadParcel(parseInt(el.dataset.id, 10), null, el.getBoundingClientRect ? el.getBoundingClientRect() : null)) sparkleBurst(x, y, 3);
       else { sound.play('nudge'); sparkleBurst(x, y, 1); }   // truck is on the road: still a reply
       break;
@@ -2688,6 +2731,7 @@ syncMeet();
 renderMission();
 scheduleIdleCue();
 setupDraw();
+setupParcelSwipe();
 setupStickyFullscreen();
 setupTouchGuards();
 registerOffline();

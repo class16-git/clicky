@@ -45,6 +45,31 @@ export async function runParentPanelClear({ boot, click, $, ok }) {
   ok(snd.classList.contains('is-on') === !before && snd.textContent === (before ? 'Off' : 'On'), 'tapping the sound switch flips its colour and word');
 }
 
+// Parcels: a finger sliding across the belt scans each parcel it passes.
+export async function runParcelSwipe({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-parcels'));
+  const pe = (type, el) => { const e = new w.MouseEvent(type, { bubbles: true, clientX: 10, clientY: 10 }); e.pointerId = 3; el.dispatchEvent(e); };
+  const slots = () => [...w.document.querySelectorAll('#belt-row .parcel')];
+  pe('pointerdown', slots()[0]);
+  pe('pointermove', slots()[0]);
+  ok(w.eval('state.parcels.truck.length') === 0, 'pressing on a parcel and wiggling does not scan it by itself');
+  pe('pointermove', slots()[1]);
+  ok(w.eval('state.parcels.truck.length') === 1, 'sliding onto the next parcel scans it');
+  pe('pointermove', slots()[1]);
+  ok(w.eval('state.parcels.truck.length') === 1, 'resting on the same spot scans only once');
+  pe('pointermove', slots()[2]);
+  pe('pointermove', slots()[3]);
+  ok(w.eval('state.parcels.truck.length') === 3, 'a slide across the belt scans each parcel it passes');
+  pe('pointerup', slots()[3]);
+  click(w, slots()[3]);
+  ok(w.eval('state.parcels.truck.length') === 3, 'the end of a slide is not counted again as a tap');
+  await wait(500);
+  click(w, slots()[0]);
+  ok(w.eval('state.parcels.truck.length') === 4, 'a plain tap still scans a parcel');
+}
+
 // Clearer signals: the start screen shows the picked look, Parent settings can change it,
 // the Terminal uses stars (the only lock is the grown-up's), and waves show only when waving.
 export async function runClearerSignals({ boot, key, click, $, wait, ok }) {
