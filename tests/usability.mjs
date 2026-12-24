@@ -45,6 +45,26 @@ export async function runParentPanelClear({ boot, click, $, ok }) {
   ok(snd.classList.contains('is-on') === !before && snd.textContent === (before ? 'Off' : 'On'), 'tapping the sound switch flips its colour and word');
 }
 
+// Clearer signals: the start screen shows the picked look, Parent settings can change it,
+// the Terminal uses stars (the only lock is the grown-up's), and waves show only when waving.
+export async function runClearerSignals({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  const css = [...w.document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/body:not\(\.theme-space\) #home-screen\{background/.test(css), 'the start screen looks like the Daylight desk when Daylight is picked');
+  ok(/\.meet-wave\{opacity:0/.test(css), 'colleagues do not show a wave before anyone waves');
+  ok(!/Daddy/.test($(w, '.home-sub').textContent), 'the start line fits any grown-up');
+  click(w, $(w, '#pill-space'));
+  ok(w.document.body.classList.contains('theme-space') && $(w, '#pill-space').classList.contains('active'), 'picking Space on the start screen switches the look');
+  ok(JSON.parse(w.localStorage.getItem('clickety.parent') || '{}').theme === 'space', 'the picked look is remembered with the parent settings');
+  const ppDay = $(w, '#parent-panel [data-theme="daylight"]');
+  ok(!!ppDay, 'Parent settings can change the desk look');
+  click(w, ppDay);
+  ok(!w.document.body.classList.contains('theme-space') && $(w, '#pill-daylight').classList.contains('active') && ppDay.classList.contains('is-on'), 'changing the look in Parent settings updates every switch');
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#tab-terminal'));
+  ok([...w.document.querySelectorAll('.hk-step')].every(s => s.textContent === '☆'), 'Terminal mission steps are stars, not locks');
+}
+
 // One navigation: the dock moves between worlds, the top bar only says where she is.
 export async function runOneNavigation({ boot, key, click, $, wait, ok }) {
   const { window: w } = boot();

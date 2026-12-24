@@ -679,6 +679,21 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   #draw-world .pot{width:44px;height:44px;min-width:44px}
 }
 
+/* === REDESIGN: CLEARER SIGNALS (2026-12-24) === */
+/* The start screen shows the desk look that is picked: Daylight is a light sky. */
+body:not(.theme-space) #home-screen{background:radial-gradient(ellipse at 50% 25%,#fffdf5 0%,#e0f2fe 55%,#c7e3fb 100%)}
+body:not(.theme-space) #home-screen .stars{display:none}
+body:not(.theme-space) #home-screen .aurora{background:radial-gradient(ellipse at 50% 0%,rgba(255,214,102,.35) 0%,transparent 55%)}
+body:not(.theme-space) .home-title{color:#1e1b4b}
+body:not(.theme-space) .home-sub{color:#475569}
+body:not(.theme-space) .home-footer{color:#64748b}
+body:not(.theme-space) .pill{background:rgba(255,255,255,.75);border-color:#cbd5e1;color:#334155}
+body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#0369a1;box-shadow:0 0 0 2px rgba(2,132,199,.25)}
+.pp-pair{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* Call: colleagues wave only when someone actually waves. */
+.meet-wave{opacity:0;transition:opacity .2s}
+.meet-wave.go{opacity:1}
+
 /* === REDESIGN: ONE NAVIGATION (2026-12-24) === */
 /* The big colour-coded dock is the only way between worlds on every screen size.
    The top bar no longer repeats it as small text tabs: it shows where she is
@@ -709,7 +724,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 
   <button class="home-kbd" id="home-kbd-btn" data-action="enter" aria-label="Start working">⌨️</button>
   <h1 class="home-title">BeezyKidz</h1>
-  <p class="home-sub">Like Daddy's computer! ⌨️</p>
+  <p class="home-sub">Like a grown-up's computer! ⌨️</p>
   <button class="home-btn" id="home-enter-btn" data-action="enter">START WORKING! ⌨️ ✨</button>
   <div class="home-pills">
     <button class="pill active" id="pill-daylight" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button>
@@ -920,6 +935,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
+    <div class="pp-row"><span>Desk look</span><span class="pp-pair"><button class="pp-btn" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button><button class="pp-btn" data-action="theme" data-theme="space" aria-label="Space desk">Space 🌌</button></span></div>
     <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
     <div class="pp-row"><span>Session</span><button class="pp-btn danger" id="pp-reset" data-action="pp-reset">Reset session</button></div>
     <div class="pp-row" id="pp-confirm">
@@ -1035,7 +1051,7 @@ var state = {
   parcels:  { belt:[], truck:[], delivered:0, seq:0, sending:false },
   draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
   session:  { celebrated:false, lastInteraction:Date.now() },
-  settings: { soundOn:true, volume:0.7, calm:false }
+  settings: { soundOn:true, volume:0.7, calm:false, theme:'daylight' }
 };
 
 // live timers, so a session reset can cancel every pending effect
@@ -1051,6 +1067,7 @@ function loadSettings() {
     if (typeof v.soundOn === 'boolean') state.settings.soundOn = v.soundOn;
     if (typeof v.volume === 'number') state.settings.volume = Math.max(0, Math.min(1, v.volume));
     if (typeof v.calm === 'boolean') state.settings.calm = v.calm;
+    if (v.theme === 'space' || v.theme === 'daylight') state.settings.theme = v.theme;
   } catch(e) {}
 }
 function saveSettings() {
@@ -1064,12 +1081,26 @@ function setSwitch(id, on) {
   b.classList.toggle('is-on', !!on);
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+// One desk look for the start screen and every world, picked on the start screen or in
+// Parent settings, and remembered with the other parent settings.
+function applyTheme(theme) {
+  theme = theme === 'space' ? 'space' : 'daylight';
+  state.theme = theme;
+  document.body.classList.toggle('theme-space', theme === 'space');
+  document.querySelectorAll('[data-action="theme"]').forEach(function(p) {
+    var on = p.dataset.theme === theme;
+    p.classList.toggle('active', on);
+    if (p.classList.contains('pp-btn')) p.classList.toggle('is-on', on);
+    p.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 function applySettings() {
   sound.enabled = state.settings.soundOn;
   sound.setVolume(state.settings.volume);          // no AudioContext created here
   document.body.classList.toggle('calm', state.settings.calm);
   setSwitch('pp-sound', state.settings.soundOn);
   setSwitch('pp-calm', state.settings.calm);
+  applyTheme(state.settings.theme);
   var v = document.getElementById('pp-volume'); if (v) v.value = String(Math.round(state.settings.volume * 100));
 }
 
@@ -1412,7 +1443,7 @@ function renderMission() {
     var b = document.createElement('span');
     var done = i < state.terminal.step;
     b.className = 'hk-step' + (done ? ' done' : '');
-    b.textContent = done ? '🔓' : '🔒';
+    b.textContent = done ? '⭐' : '☆';   // stars, so the only lock on screen is the grown-up's
     st.appendChild(b);
   }
 }
@@ -2224,10 +2255,8 @@ function dispatch(action, el, e) {
       break;
 
     case 'theme': {
-      var theme = el.dataset.theme || 'daylight';
-      state.theme = theme;
-      document.body.classList.toggle('theme-space', theme === 'space');
-      document.querySelectorAll('.pill').forEach(function(p){ p.classList.toggle('active', p === el); });
+      state.settings.theme = el.dataset.theme === 'space' ? 'space' : 'daylight';
+      applyTheme(state.settings.theme); saveSettings();
       sound.playAny(['sparkle','chime']); sparkleBurst(x, y, 3);
       break;
     }
