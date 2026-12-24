@@ -693,6 +693,7 @@ body:not(.theme-space) .home-footer{color:#64748b}
 body:not(.theme-space) .pill{background:rgba(255,255,255,.75);border-color:#cbd5e1;color:#334155}
 body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#0369a1;box-shadow:0 0 0 2px rgba(2,132,199,.25)}
 .pp-pair{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pp-tip{flex:1;max-width:300px;font-size:13px;line-height:1.4;text-align:right;opacity:.8}
 /* Call: colleagues wave only when someone actually waves. */
 .meet-wave{opacity:0;transition:opacity .2s}
 .meet-wave.go{opacity:1}
@@ -940,6 +941,7 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
     <div class="pp-row"><span>Desk look</span><span class="pp-pair"><button class="pp-btn" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button><button class="pp-btn" data-action="theme" data-theme="space" aria-label="Space desk">Space 🌌</button></span></div>
     <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
+    <div class="pp-row" id="pp-fs-home-row" style="display:none"><span>Full screen</span><span class="pp-tip">This browser can't go full screen. Tap Share, then Add to Home Screen, and open BeezyKidz from its new icon.</span></div>
     <div class="pp-row"><span>Session</span><button class="pp-btn danger" id="pp-reset" data-action="pp-reset">Reset session</button></div>
     <div class="pp-row" id="pp-confirm">
       <span>Clear this session's work?</span>
@@ -2143,6 +2145,13 @@ function fullscreenSupported() {
   var el = document.documentElement;
   return !!(el.requestFullscreen || el.webkitRequestFullscreen);
 }
+// Opened from its home screen icon, the app already has no browser bar.
+function runningInstalled() {
+  try {
+    if (window.navigator.standalone) return true;
+    return !!(window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  } catch (e) { return false; }
+}
 function grownupOpen() { var g = document.getElementById('grownup'); return !!(g && g.classList.contains('on')); }
 function newSum() {
   var q;
@@ -2196,6 +2205,9 @@ function syncFullscreenRow() {
   // only one full screen row at a time: "Leave" while it is on, "Turn on" while it is off
   var onRow = document.getElementById('pp-fs-on-row');
   if (onRow) onRow.style.display = (!leaving && fullscreenSupported()) ? '' : 'none';
+  // iPhone Safari has no full screen for pages: tell the parent how to get it from the home screen
+  var homeRow = document.getElementById('pp-fs-home-row');
+  if (homeRow) homeRow.style.display = (!fullscreenSupported() && !runningInstalled()) ? '' : 'none';
 }
 function leaveFullscreen() {
   lockState.wanted = false; lockState.reenter = false;
