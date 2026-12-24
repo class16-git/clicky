@@ -27,3 +27,20 @@ export async function runNotesBig({ boot, key, click, $, wait, ok }) {
   click(w, $(w, '.docs-btn.sticker[data-s="⭐"]'));
   ok($(w, '#docs-area').querySelectorAll('.docs-sticker').length === 2, 'a sticker added while typing is big too');
 }
+
+// Parent settings: one full screen row at a time, and On/Off read as switches.
+export async function runParentPanelClear({ boot, click, $, ok }) {
+  const { window: w } = boot();
+  w.document.documentElement.requestFullscreen = () => Promise.resolve();
+  const shown = id => $(w, '#' + id).style.display !== 'none';
+  w.eval('setParentPanel(true)');
+  ok(shown('pp-fs-on-row') !== shown('pp-fs-exit-row'), 'exactly one full screen row shows (not in full screen)');
+  ok(shown('pp-fs-on-row') && $(w, '#pp-fullscreen').textContent === 'Turn on', 'out of full screen the row offers "Turn on"');
+  w.eval('lockState.wanted = true; syncFullscreenRow()');
+  ok(shown('pp-fs-exit-row') && !shown('pp-fs-on-row'), 'in full screen only the "Leave" row shows');
+  const snd = $(w, '#pp-sound');
+  const before = snd.classList.contains('is-on');
+  ok(snd.getAttribute('aria-pressed') === String(before), 'the sound switch says whether it is on');
+  click(w, snd);
+  ok(snd.classList.contains('is-on') === !before && snd.textContent === (before ? 'Off' : 'On'), 'tapping the sound switch flips its colour and word');
+}
