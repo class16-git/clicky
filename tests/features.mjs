@@ -90,7 +90,7 @@ export async function runPolish({ boot, key, click, $, wait, ok }) {
   ok($(w, '#docs-area').textContent.includes('⭐'), 'a Notes sticker lands on the page');
   ok(w.document.activeElement !== $(w, '#docs-area'), 'a sticker tap does not open the tablet keyboard');
   click(w, $(w, '#bar-parcels'));
-  ok($(w, '#world-badge').textContent === '📦', 'the top bar shows which world is open');
+  ok($(w, '#world-badge-icon').textContent === '📦', 'the top bar shows which world is open');
   click(w, $(w, '#bar-call'));
   click(w, $(w, '#tile-0'));
   ok($(w, '#tile-self .tile-reaction') && $(w, '#tile-0').classList.contains('speaking'), 'tapping a colleague makes them answer');
