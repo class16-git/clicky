@@ -92,10 +92,12 @@ Only parent settings are stored (in `localStorage`). No child activity is ever s
 
 ### Safety
 - ✅ No login, no account, no profile
-- ✅ No data collection, no analytics, no tracking
+- ✅ No personal data: no names, nothing typed, drawn or said is ever collected
+- ✅ Usage counts only (grown-up approved): Vercel Web Analytics on this same site counts
+  app opens and which world is opened. No cookies, no query strings, no third parties
 - ✅ No camera access and no microphone access — the call is pure pretend
-- ✅ **No network requests at all** — everything is in the one file; the offline cache only
-  stores the app's own files
+- ✅ **No other network requests** — everything is in the one file; the only request is the
+  same-site usage count above, and the offline cache only stores the app's own files
 - ✅ On Vercel, headers enforce it: a Content-Security-Policy that only allows the app's own
   origin, and a Permissions-Policy that switches off camera, microphone and location
 - ✅ No advertising

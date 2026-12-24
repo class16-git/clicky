@@ -13,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // ---- static gates (the product's safety rules) ----
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 ok(!/fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/.test(script), 'no network calls in the app');
-ok(!/<script[^>]+src=/i.test(html), 'no external scripts');
+ok(!/<script[^>]+src=/i.test(html.replace('<script defer src="/_vercel/insights/script.js"></script>', '')), 'no external scripts (only the same-site usage counter)');
 ok(!/https?:\/\//.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no absolute URLs anywhere in the page');
 ok(!/command not found/i.test(html), 'no failure language');
 ok(!/getUserMedia|geolocation/.test(script), 'no camera, microphone or location');
