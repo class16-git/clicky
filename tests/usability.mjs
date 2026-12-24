@@ -45,6 +45,17 @@ export async function runParentPanelClear({ boot, click, $, ok }) {
   ok(snd.classList.contains('is-on') === !before && snd.textContent === (before ? 'Off' : 'On'), 'tapping the sound switch flips its colour and word');
 }
 
+// One navigation: the dock moves between worlds, the top bar only says where she is.
+export async function runOneNavigation({ boot, key, click, $, wait, ok }) {
+  const { window: w } = boot();
+  const css = [...w.document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  ok(/\.chrome-tab\{display:none!important\}/.test(css), 'the small top tabs no longer repeat the dock');
+  key(w, 'a'); await wait(350);
+  click(w, $(w, '#bar-parcels'));
+  ok($(w, '#world-badge-icon').textContent === '📦' && $(w, '#world-badge-name').textContent === 'Parcels', 'the top bar names the world that is open');
+  ok($(w, '#bar-parcels').classList.contains('active'), 'the dock shows the open world');
+}
+
 // Draw: turning the tablet keeps the whole page instead of cropping it.
 export async function runDrawKeepsWholePage({ boot, key, click, $, wait, ok }) {
   const { window: w } = boot();

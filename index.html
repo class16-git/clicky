@@ -679,6 +679,16 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   #draw-world .pot{width:44px;height:44px;min-width:44px}
 }
 
+/* === REDESIGN: ONE NAVIGATION (2026-12-24) === */
+/* The big colour-coded dock is the only way between worlds on every screen size.
+   The top bar no longer repeats it as small text tabs: it shows where she is
+   (icon, plus the name on wider screens for the grown-up) and the grown-up lock,
+   far from the buttons a child taps. */
+.chrome-tab{display:none!important}
+.world-badge{display:flex;align-items:center;gap:10px;padding:0 6px}
+.world-badge .wb-name{font-size:17px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.2px}
+@media (max-width:600px){ .world-badge .wb-name{display:none} }
+
 /* === Z-INDEX STACK === */
 #home-screen{z-index:100}
 #chrome-frame{z-index:50}
@@ -717,7 +727,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
       <div class="cdot cdot-y"></div>
       <div class="cdot cdot-g"></div>
     </div>
-    <div class="world-badge" id="world-badge" aria-hidden="true">📄</div>
+    <div class="world-badge" id="world-badge" aria-hidden="true"><span class="wb-icon" id="world-badge-icon">📄</span><span class="wb-name" id="world-badge-name">Notes</span></div>
     <button class="chrome-tab active" id="tab-paper" data-action="world" data-w="paper" aria-label="Notes">📄<span class="tab-word"> Notes</span></button>
     <button class="chrome-tab" id="tab-terminal" data-action="world" data-w="terminal" aria-label="Terminal">💻<span class="tab-word"> Terminal</span></button>
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
@@ -1195,8 +1205,11 @@ function switchWorld(world) {
   var bar = document.getElementById('bar-' + world);
   if (bar) bar.classList.add('active');
   state.world = world;
-  var badge = document.getElementById('world-badge');
-  if (badge) badge.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  // the top bar says where she is; the dock below is the one place to move
+  var bIcon = document.getElementById('world-badge-icon');
+  if (bIcon) bIcon.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  var bName = document.getElementById('world-badge-name');
+  if (bName) bName.textContent = { paper:'Notes', terminal:'Terminal', draw:'Draw', parcels:'Parcels', call:'Call' }[world] || '';
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
   else if (world === 'parcels') initParcels();
