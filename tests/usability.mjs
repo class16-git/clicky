@@ -148,3 +148,31 @@ export async function runFullscreenHomeTip({ boot, $, ok }) {
     ok(!shown(w, 'pp-fs-home-row') && shown(w, 'pp-fs-on-row'), 'where full screen works, the usual "Turn on" row shows instead');
   }
 }
+
+// A device set to reduce motion starts in Calm mode, unless a parent already chose.
+export async function runCalmFollowsDevice({ boot, $, ok }) {
+  const reduce = on => q => ({ matches: on && /prefers-reduced-motion:\s*reduce/.test(q), media: q, addListener() {}, removeListener() {} });
+  {
+    const { window: w } = boot();
+    w.localStorage.removeItem('clickety.parent');
+    w.matchMedia = reduce(true);
+    w.eval('loadSettings(); applySettings()');
+    ok(w.eval('state.settings.calm') === true && w.document.body.classList.contains('calm'), 'a device set to reduce motion starts in Calm mode');
+    ok($(w, '#pp-calm').textContent === 'On', 'and the Calm mode switch says On');
+  }
+  {
+    const { window: w } = boot();
+    w.localStorage.setItem('clickety.parent', JSON.stringify({ calm: false }));
+    w.matchMedia = reduce(true);
+    w.eval('loadSettings(); applySettings()');
+    ok(w.eval('state.settings.calm') === false, "a parent's saved Calm choice wins over the device");
+    w.localStorage.removeItem('clickety.parent');
+  }
+  {
+    const { window: w } = boot();
+    w.localStorage.removeItem('clickety.parent');
+    w.matchMedia = reduce(false);
+    w.eval('loadSettings(); applySettings()');
+    ok(w.eval('state.settings.calm') === false, 'other devices start with Calm mode off as before');
+  }
+}

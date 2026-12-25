@@ -1064,7 +1064,13 @@ var timers = { jobs:[], reply:null, burst:null, idle:null };
 function clearTimerList(list) { list.forEach(function(t){ clearTimeout(t); }); list.length = 0; }
 
 var STORE_KEY = 'clickety.parent';   // parent settings ONLY - never child activity
+// A device set to reduce motion starts in Calm mode; a parent's own choice in settings wins.
+function prefersReducedMotion() {
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  catch (e) { return false; }
+}
 function loadSettings() {
+  state.settings.calm = prefersReducedMotion();
   try {
     var raw = localStorage.getItem(STORE_KEY);
     if (!raw) return;
