@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://beezykidz.ichlasulamalsudarmi.com/sitemap.xml
