@@ -1,6 +1,6 @@
 /* BeezyKidz offline cache. Same-origin files only; it never fetches anything else. */
 'use strict';
-var CACHE = 'beezykidz-v7';
+var CACHE = 'beezykidz-v8';
 var FILES = [
   './',
   './index.html',
