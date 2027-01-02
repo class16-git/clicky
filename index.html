@@ -44,8 +44,10 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
   padding:10px 22px;border-radius:28px;line-height:1;
   animation:breathe 2.6s ease-in-out infinite;
 }
-.home-kbd:active{transform:scale(.94)}
-@keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{transform:scale(1.07);filter:drop-shadow(0 0 22px rgba(255,220,120,.6))}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.home-kbd{position:relative}
+.home-kbd::after{content:'';position:absolute;inset:6%;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(255,220,120,.6) 0%,rgba(255,220,120,0) 70%);animation:kbdGlow 2.6s ease-in-out infinite}
+@keyframes kbdGlow{0%,100%{opacity:0}50%{opacity:1}}
 .home-btn{
   background:linear-gradient(135deg,#ff6b6b,#ff8c42);border:none;border-radius:16px;
   color:#fff;font-size:clamp(18px,5vw,24px);font-weight:700;padding:18px 48px;
@@ -53,7 +55,6 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
   box-shadow:0 8px 32px rgba(255,107,107,.4);transition:transform .1s;
   min-width:min(340px,90vw);min-height:72px;letter-spacing:.5px;
 }
-.home-btn:active{transform:scale(.96)}
 .home-pills{display:flex;gap:10px}
 .pill{
   background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
@@ -132,7 +133,7 @@ img,button{-webkit-user-drag:none;-webkit-touch-callout:none}
   border-radius:12px;font-size:20px;cursor:pointer;min-height:56px;min-width:56px;
   display:flex;align-items:center;justify-content:center;transition:all .15s;
 }
-.docs-btn:hover{background:#f4f4f5}
+@media (hover:hover){.docs-btn:hover{background:#f4f4f5}}
 .docs-btn.on{background:#e0f2fe;border-color:#4fc3f7;box-shadow:inset 0 0 0 2px #4fc3f7}
 .docs-write{
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
@@ -325,7 +326,6 @@ body,#home-screen,#call-world,#parcels-world,.pp-card,.gu-card{font-family:ui-ro
 .docs-btn{flex-shrink:0}
 .docs-btn.sticker{font-size:26px}
 .meet-tile[data-action]{cursor:pointer}
-.meet-tile[data-action]:active{transform:scale(.97)}
 /* dock: bigger, and each world has its own colour when it is open */
 .chrome-dock{gap:10px}
 .bar-btn{width:66px;height:62px;border-radius:16px;transition:transform .15s,background .15s}
@@ -343,7 +343,7 @@ body,#home-screen,#call-world,#parcels-world,.pp-card,.gu-card{font-family:ui-ro
 #bar-parcels.active .bar-label{color:#fdba74}
 #bar-call.active .bar-label{color:#c4b5fd}
 /* every button answers a press */
-.bar-btn:active,.docs-btn:active,.meet-btn:active,.pot:active,.draw-btn:active,.react-btn:active,.chrome-tab:active,.lock-btn:active,.gu-key:active,.pp-btn:active{transform:scale(.92)}
+/* every button answers a press: the .pressing class is set the moment a finger lands (see PRESS FEEDBACK) */
 /* keyboard users can see where they are */
 button:focus-visible,[role=button]:focus-visible{outline:3px solid #4fc3f7;outline-offset:2px}
 #docs-area:focus-visible{outline:none}
@@ -400,7 +400,7 @@ body.theme-space #paper-world .docs-write{background-color:#1d1749;
 
 /* Draw: the paper sits on an easel */
 body #draw-world{background:repeating-linear-gradient(90deg,#e7d3b0 0 26px,#e2cca6 26px 52px)}
-#draw-world .draw-tools,#draw-world .draw-gallery{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#draw-world .draw-tools,#draw-world .draw-gallery{background:rgba(255,255,255,.95)}
 #draw-world .draw-stage{padding:14px}
 #draw-world #draw-canvas{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:14px;
   box-shadow:0 12px 30px rgba(80,50,10,.28),0 0 0 6px #fff}
@@ -424,7 +424,7 @@ body #draw-world{background:repeating-linear-gradient(90deg,#e7d3b0 0 26px,#e2cc
 .truck{position:relative;z-index:1}
 .delivered{position:relative;z-index:1;background:rgba(0,0,0,.35);border-radius:14px;padding:4px 10px}
 .flying-parcel{position:fixed;z-index:400;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,-.2,.5,1.2),width .45s,height .45s}
+  pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,-.2,.5,1.2);transform-origin:0 0;will-change:transform}
 body.theme-space .dock-zone{background:#1f1b3a}
 body #parcels-world{background:linear-gradient(#93d5fb 0%,#dff3ff 62%,#a7e3a1 62%,#7fcf78 100%)}
 body.theme-space #parcels-world{background:linear-gradient(#1d1749 0%,#140f33 62%,#14532d 62%,#0f3d22 100%)}
@@ -535,7 +535,6 @@ body.theme-space .draw-btn .dot{background:#e6e1ff}
 }
 .parcel::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:rgba(255,255,255,.45)}
 .parcel span{position:relative}
-.parcel:active{transform:scale(.92)}
 .parcel.arrive{animation:parcelIn .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes parcelIn{0%{transform:translateX(-60px);opacity:0}100%{transform:none;opacity:1}}
 .belt{height:22px;border-radius:11px;background:repeating-linear-gradient(90deg,#44403c 0 18px,#57534e 18px 36px);
@@ -608,7 +607,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
   border-radius:8px;transition:transform .1s;min-height:44px;min-width:44px;
   display:flex;align-items:center;justify-content:center;
 }
-.react-btn:hover{transform:scale(1.3);background:rgba(255,255,255,.1)}
+@media (hover:hover){.react-btn:hover{transform:scale(1.3);background:rgba(255,255,255,.1)}}
 
 /* === CONFETTI === */
 #confetti-container{position:fixed;inset:0;pointer-events:none;z-index:200}
@@ -623,7 +622,7 @@ body.theme-space .slot{background:#1d1749;border-color:#3a2f8a}
 
 /* === REDUCED MOTION === */
 @media(prefers-reduced-motion:reduce){
-  .star,.aurora,.float-emoji,.meet-wave,.pulse,*{animation:none!important;transition:none!important}
+  body:not(.motion-on) *{animation:none!important;transition:none!important}
 }
 
 /* === TOUCH TARGET BASELINE (>=52px, >=8px separation) === */
@@ -713,6 +712,66 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
 #chrome-frame{z-index:50}
 .world.active{z-index:10}
 #confetti-container{z-index:200}
+
+/* === SNAPPY + PLAYFUL (2027-01-02) === */
+/* Instant press: JS adds .pressing the moment a finger lands; release springs back. */
+.pressing{scale:.88;filter:brightness(1.1) saturate(1.15)}
+body.calm .pressing{scale:none;filter:brightness(.86)}
+/* a coloured ring spreads from every tap (pooled, transform and opacity only) */
+#tap-layer{position:fixed;inset:0;pointer-events:none;z-index:350;overflow:hidden}
+.tap-ring{position:absolute;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;
+  border:5px solid var(--ring,#ffd93d);opacity:0;pointer-events:none}
+/* sparkles: a little bigger, with a pop and a spin */
+.sparkle{font-size:24px}
+@keyframes spk{0%{transform:scale(.4) translateY(0);opacity:1}30%{transform:scale(1.25) translateY(-14px)}100%{transform:scale(0) translateY(-72px) rotate(160deg);opacity:0}}
+/* sound switch, next to the grown-up lock and away from the child's buttons */
+.mute-btn{margin-left:auto;flex-shrink:0;min-width:52px;min-height:52px;border-radius:14px;border:none;
+  background:rgba(255,255,255,.06);font-size:20px;cursor:pointer;opacity:.75;display:flex;align-items:center;justify-content:center}
+.mute-btn.muted{opacity:1;background:rgba(239,68,68,.22)}
+.mute-btn + .lock-btn{margin-left:8px}
+.honey{display:flex;align-items:center;gap:4px;font-size:20px;color:#fde68a;font-weight:800;padding:0 6px}
+.honey[hidden]{display:none}
+/* the bee friend */
+.bee-friend{position:fixed;left:0;top:0;z-index:320;font-size:54px;line-height:1;padding:16px;border:none;background:none;
+  cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;animation:beeFly 6s linear forwards}
+.bee-friend span{display:block;animation:beeBob .45s ease-in-out infinite alternate}
+.bee-friend.rtl{animation-direction:reverse}
+.bee-friend.rtl span{scale:-1 1}
+@keyframes beeFly{0%{transform:translate(-100px,var(--y0))}25%{transform:translate(25vw,var(--y1))}50%{transform:translate(50vw,var(--y0))}
+  75%{transform:translate(75vw,var(--y1))}100%{transform:translate(calc(100vw + 100px),var(--y0))}}
+@keyframes beeBob{from{transform:translateY(-7px) rotate(-8deg)}to{transform:translateY(7px) rotate(8deg)}}
+.bee-friend.caught{animation:beeCaught .8s ease-in forwards}
+@keyframes beeCaught{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.7) rotate(200deg)}100%{transform:translateY(-110vh) scale(.6) rotate(560deg)}}
+/* Music world */
+#music-world{background:linear-gradient(#fff7d6 0%,#fde68a 100%);display:none;flex-direction:column}
+#music-world.active{display:flex}
+body.theme-space #music-world{background:linear-gradient(#1e1b4b 0%,#0f0a2b 100%)}
+.xylo{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.4vw,12px);padding:16px 12px 8px;min-height:0}
+.pad{touch-action:none;-webkit-tap-highlight-color:transparent;border:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pad.bar{flex:1;max-width:86px;min-width:34px;height:var(--h);max-height:440px;border-radius:14px;background:var(--c);position:relative;
+  box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.18);font-size:clamp(20px,5vw,34px);
+  display:flex;align-items:flex-start;justify-content:center;padding-top:12px}
+.pad.bar::after{content:'';position:absolute;left:50%;bottom:16px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(255,255,255,.75)}
+.pad.lit{scale:.95;filter:brightness(1.22) saturate(1.2)}
+.pad.bar.lit{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 5px rgba(255,255,255,.9),0 0 28px var(--c)}
+.fun-row{display:flex;justify-content:center;gap:14px;padding:6px 12px}
+.pad.fun{width:66px;height:66px;border-radius:50%;background:#fff;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.18);
+  display:flex;align-items:center;justify-content:center}
+.pad.fun.lit{box-shadow:0 0 0 5px var(--c),0 4px 18px rgba(0,0,0,.2)}
+body.theme-space .pad.fun{background:#2a2460}
+.song-bar{display:flex;align-items:center;gap:12px;padding:8px 14px 12px;flex-shrink:0}
+.song-play{min-width:66px;min-height:58px;border-radius:18px;border:none;background:#22c55e;font-size:28px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.song-play.busy{background:#86efac}
+.song-dots{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-height:22px;align-items:center}
+.song-dots i{display:block;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.song-dots i.now{scale:1.35;outline:3px solid #fff}
+.music-note{position:absolute;font-size:30px;font-weight:900;color:var(--c);pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.15);
+  animation:noteUp .9s ease-out forwards}
+@keyframes noteUp{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translate(var(--dx,0),-120px) scale(1.25);opacity:0}}
+#bar-music.active .bar-label{color:#fde047}
+@media (max-height:480px){ .fun-row{padding:2px 12px} .pad.fun{width:52px;height:52px;font-size:26px} .song-bar{padding:4px 14px 6px} }
+@media (max-width:480px){ .fun-row{gap:10px} .pad.fun{width:58px;height:58px;font-size:28px} }
 </style>
   <link rel="canonical" href="https://beezykidz.ichlasulamalsudarmi.com/" />
 </head>
@@ -753,6 +812,9 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
     <button class="chrome-tab" id="tab-draw" data-action="world" data-w="draw" aria-label="Draw">🎨<span class="tab-word"> Draw</span></button>
     <button class="chrome-tab" id="tab-parcels" data-action="world" data-w="parcels" aria-label="Parcels">📦<span class="tab-word"> Parcels</span></button>
     <button class="chrome-tab" id="tab-call" data-action="world" data-w="call" aria-label="Call">📹<span class="tab-word"> Call</span></button>
+    <button class="chrome-tab" id="tab-music" data-action="world" data-w="music" aria-label="Music">🎹<span class="tab-word"> Music</span></button>
+    <span class="honey" id="honey" aria-label="Bees caught" hidden>🍯<b id="honey-count">0</b></span>
+    <button class="mute-btn" id="mute-btn" data-action="mute" aria-label="Sound on" aria-pressed="false">🔊</button>
     <button class="lock-btn" id="lock-btn" data-action="grownup-open" aria-label="Grown-ups">🔒</button>
   </div>
   <!-- WORKSPACE -->
@@ -883,6 +945,30 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
       </div>
     </div>
 
+    <!-- ===== MUSIC WORLD: XYLOPHONE AND FUN SOUNDS ===== -->
+    <div id="music-world" class="world">
+      <div class="xylo" id="xylo">
+        <button class="pad bar" data-pad="0" style="--c:#ef4444;--h:100%" aria-label="Red note">🍎</button>
+        <button class="pad bar" data-pad="1" style="--c:#f97316;--h:94%" aria-label="Orange note">🍊</button>
+        <button class="pad bar" data-pad="2" style="--c:#facc15;--h:88%" aria-label="Yellow note">🍋</button>
+        <button class="pad bar" data-pad="3" style="--c:#22c55e;--h:82%" aria-label="Green note">🍀</button>
+        <button class="pad bar" data-pad="4" style="--c:#14b8a6;--h:76%" aria-label="Teal note">🐢</button>
+        <button class="pad bar" data-pad="5" style="--c:#3b82f6;--h:70%" aria-label="Blue note">🐳</button>
+        <button class="pad bar" data-pad="6" style="--c:#a855f7;--h:64%" aria-label="Purple note">🍇</button>
+        <button class="pad bar" data-pad="7" style="--c:#ec4899;--h:58%" aria-label="Pink note">🌸</button>
+      </div>
+      <div class="fun-row">
+        <button class="pad fun" data-pad="drum" style="--c:#f97316" aria-label="Drum">🥁</button>
+        <button class="pad fun" data-pad="clap" style="--c:#facc15" aria-label="Clap">👏</button>
+        <button class="pad fun" data-pad="boing" style="--c:#22c55e" aria-label="Frog">🐸</button>
+        <button class="pad fun" data-pad="bell" style="--c:#3b82f6" aria-label="Bell">🔔</button>
+      </div>
+      <div class="song-bar">
+        <button class="song-play" id="song-play" data-action="music-play" aria-label="Play my song">▶️</button>
+        <div class="song-dots" id="song-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+
   </div><!-- /workspace -->
   <!-- DOCK -->
   <div class="chrome-dock">
@@ -901,12 +987,16 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
     <button class="bar-btn" id="bar-call" data-action="world" data-w="call">
       <span class="bar-icon">📹</span><span class="bar-label">Call</span>
     </button>
+    <button class="bar-btn" id="bar-music" data-action="world" data-w="music">
+      <span class="bar-icon">🎹</span><span class="bar-label">Music</span>
+    </button>
   </div>
 </div>
 
 <!-- CONFETTI -->
 <div id="confetti-container"></div>
 <div id="particle-layer"></div>
+<div id="tap-layer"></div>
 
 <!-- GROWN-UP CHECK (a sum only an adult will answer; guards the way out) -->
 <div id="grownup" aria-hidden="true" role="dialog" aria-label="Grown-up check">
@@ -939,6 +1029,7 @@ body:not(.theme-space) .pill.active{background:#fff;border-color:#0284c7;color:#
     <div class="pp-row pp-fs-exit" id="pp-fs-exit-row"><span>Leave full screen</span><button class="pp-btn" id="pp-fs-exit" data-action="pp-fs-exit">Leave</button></div>
     <div class="pp-row"><span>Sound</span><button class="pp-btn" id="pp-sound" data-action="pp-sound">On</button></div>
     <div class="pp-row"><span>Volume</span><input type="range" id="pp-volume" min="0" max="100" step="5"></div>
+    <div class="pp-row" id="pp-vibrate-row"><span>Little buzz on each tap (vibration)</span><button class="pp-btn" id="pp-vibrate" data-action="pp-vibrate">On</button></div>
     <div class="pp-row"><span>Calm mode (reduced motion)</span><button class="pp-btn" id="pp-calm" data-action="pp-calm">Off</button></div>
     <div class="pp-row"><span>Desk look</span><span class="pp-pair"><button class="pp-btn" data-action="theme" data-theme="daylight" aria-label="Daylight desk">Daylight ☀️</button><button class="pp-btn" data-action="theme" data-theme="space" aria-label="Space desk">Space 🌌</button></span></div>
     <div class="pp-row" id="pp-fs-on-row"><span>Full screen</span><button class="pp-btn" id="pp-fullscreen" data-action="pp-fullscreen">Turn on</button></div>
@@ -962,6 +1053,13 @@ var audioCtx = null;
 var masterGain = null;
 var audioUnlocked = false;
 
+var noiseBuf = null;
+// Phone speakers are small: the voices below were written for a laptop and were hard to
+// hear on a phone. Everything is lifted together and a compressor keeps loud moments clean.
+var SOUND_BOOST = 2.2;
+// These little sounds change pitch a touch on every tap, so ten taps sound alive, not copied.
+var SOUND_VARY = { pop:1, boop:1, bloop:1, sparkle:1, tick:1, nudge:1, chime:1, whoosh:1, boing:1 };
+
 var sound = {
   enabled: true,
   volume: 0.7,
@@ -972,18 +1070,27 @@ var sound = {
       if (!audioCtx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        audioCtx = new AC();
+        try { audioCtx = new AC({ latencyHint: 'interactive' }); } catch (e1) { audioCtx = new AC(); }
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = this.volume;
-        masterGain.connect(audioCtx.destination);
+        masterGain.gain.value = this.volume * SOUND_BOOST;
+        if (audioCtx.createDynamicsCompressor) {
+          var comp = audioCtx.createDynamicsCompressor();
+          try { comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = .002; comp.release.value = .15; } catch (e2) {}
+          masterGain.connect(comp); comp.connect(audioCtx.destination);
+        } else {
+          masterGain.connect(audioCtx.destination);
+        }
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running' && audioCtx.resume) {
+        var pr = audioCtx.resume();
+        if (pr && pr.catch) pr.catch(function(){});
+      }
       audioUnlocked = true;
     } catch(e) {}
   },
   setVolume: function(v) {
     this.volume = v;
-    if (masterGain) { try { masterGain.gain.value = v; } catch(e) {} }
+    if (masterGain) { try { masterGain.gain.value = v * SOUND_BOOST; } catch(e) {} }
   },
   playAny: function(names) { this.play(names[Math.floor(Math.random() * names.length)]); },
   play: function(name, seed) {
@@ -993,17 +1100,48 @@ var sound = {
     if (!audioCtx) return;
     var dest = masterGain || audioCtx.destination;
     var now = audioCtx.currentTime;
+    var det = SOUND_VARY[name] ? (Math.random() - .5) * 140 : 0;   // cents
     var o = audioCtx.createOscillator();
     var g = audioCtx.createGain();
     o.connect(g); g.connect(dest);
+    if (det) { try { o.detune.value = det; } catch(e) {} }
     var blip = function(f, t, dur, vol, type) {
       var oo = audioCtx.createOscillator(), gg = audioCtx.createGain();
       oo.connect(gg); gg.connect(dest);
       oo.type = type || 'sine';
       oo.frequency.value = f;
+      if (det) { try { oo.detune.value = det; } catch(e) {} }
       gg.gain.setValueAtTime(vol, now + t);
       gg.gain.exponentialRampToValueAtTime(.001, now + t + dur);
       oo.start(now + t); oo.stop(now + t + dur);
+    };
+    // a short rising or falling chirp
+    var chirp = function(f0, f1, t, dur, vol, type) {
+      var oo = audioCtx.createOscillator(), gg = audioCtx.createGain();
+      oo.connect(gg); gg.connect(dest);
+      oo.type = type || 'sine';
+      oo.frequency.setValueAtTime(f0, now + t);
+      oo.frequency.exponentialRampToValueAtTime(f1, now + t + dur);
+      gg.gain.setValueAtTime(vol, now + t);
+      gg.gain.exponentialRampToValueAtTime(.001, now + t + dur);
+      oo.start(now + t); oo.stop(now + t + dur);
+    };
+    // filtered noise: swishes, claps and drum clicks
+    var noise = function(t, dur, vol, ftype, f0, f1) {
+      if (!noiseBuf) {
+        noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate), audioCtx.sampleRate);
+        var nd = noiseBuf.getChannelData(0);
+        for (var k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+      }
+      var src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+      var fl = audioCtx.createBiquadFilter(); fl.type = ftype || 'bandpass';
+      fl.frequency.setValueAtTime(f0 || 1200, now + t);
+      if (f1) fl.frequency.exponentialRampToValueAtTime(f1, now + t + dur);
+      var gg = audioCtx.createGain();
+      gg.gain.setValueAtTime(vol, now + t);
+      gg.gain.exponentialRampToValueAtTime(.001, now + t + dur);
+      src.connect(fl); fl.connect(gg); gg.connect(dest);
+      src.start(now + t, Math.random() * .5); src.stop(now + t + dur);
     };
     try {
       switch(name) {
@@ -1027,6 +1165,56 @@ var sound = {
           var src=audioCtx.createBufferSource(); src.buffer=buf;
           var g2=audioCtx.createGain(); g2.gain.setValueAtTime(.3,now); g2.gain.exponentialRampToValueAtTime(.001,now+.05);
           src.connect(g2); g2.connect(dest); src.start(now);
+          break;
+        // --- new voices (2 Jan 2027) ---
+        case 'whoosh':                                   // moving to another world
+          noise(0, .24, .22, 'bandpass', 350, 2600);
+          blip(880, .12, .14, .05, 'sine');
+          break;
+        case 'boing': {                                  // springy frog
+          o.type = 'sine';
+          o.frequency.setValueAtTime(170, now);
+          o.frequency.exponentialRampToValueAtTime(560, now + .08);
+          o.frequency.exponentialRampToValueAtTime(240, now + .38);
+          var lfo = audioCtx.createOscillator(), lg = audioCtx.createGain();
+          lfo.frequency.value = 16; lg.gain.value = 28; lfo.connect(lg); lg.connect(o.frequency);
+          g.gain.setValueAtTime(.2, now); g.gain.exponentialRampToValueAtTime(.001, now + .42);
+          o.start(now); o.stop(now + .42); lfo.start(now); lfo.stop(now + .42);
+          break;
+        }
+        case 'buzz': {                                   // the bee flies by
+          var bf = audioCtx.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.value = 900;
+          o.disconnect(); o.connect(bf); bf.connect(g);
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(185, now); o.frequency.linearRampToValueAtTime(215, now + .5); o.frequency.linearRampToValueAtTime(190, now + 1);
+          var tr = audioCtx.createOscillator(), tg = audioCtx.createGain();
+          tr.frequency.value = 26; tg.gain.value = .03; tr.connect(tg); tg.connect(g.gain);
+          g.gain.setValueAtTime(.0001, now); g.gain.linearRampToValueAtTime(.06, now + .15);
+          g.gain.setValueAtTime(.06, now + .8); g.gain.linearRampToValueAtTime(.0001, now + 1.05);
+          o.start(now); o.stop(now + 1.05); tr.start(now); tr.stop(now + 1.05);
+          break;
+        }
+        case 'giggle':                                   // caught the bee
+          [0,1,2,3,4].forEach(function(i){ chirp(760 + i * 80, 1050 + i * 90, i * .085, .07, .11, 'sine'); });
+          break;
+        case 'drum':
+          o.type = 'sine'; o.frequency.setValueAtTime(165, now); o.frequency.exponentialRampToValueAtTime(48, now + .22);
+          g.gain.setValueAtTime(.55, now); g.gain.exponentialRampToValueAtTime(.001, now + .3);
+          o.start(now); o.stop(now + .3);
+          noise(0, .03, .2, 'highpass', 3000);
+          break;
+        case 'clap':
+          noise(0, .03, .32, 'bandpass', 1600); noise(.012, .03, .3, 'bandpass', 1500); noise(.026, .14, .3, 'bandpass', 1400);
+          break;
+        case 'bell':
+          blip(1568, 0, .7, .1, 'sine'); blip(2352, 0, .45, .045, 'sine'); blip(3136, 0, .25, .025, 'sine');
+          break;
+        case 'note': {                                   // a xylophone bar; seed is its pitch
+          var nf = Number(seed) || 523;
+          blip(nf, 0, .55, .22, 'sine'); blip(nf * 2, 0, .22, .06, 'triangle'); blip(nf * 4, 0, .06, .05, 'sine');
+          break;
+        }
+        case 'yay':
+          [523,659,784,1047,1319].forEach(function(f,i){ blip(f, i*.07, .22, .11, 'triangle'); });
           break;
         default: o.frequency.value=440; g.gain.setValueAtTime(.1,now); g.gain.exponentialRampToValueAtTime(.001,now+.1); o.start(now); o.stop(now+.1);
       }
@@ -1057,11 +1245,12 @@ var state = {
   parcels:  { belt:[], truck:[], delivered:0, seq:0, sending:false },
   draw:     { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] },
   session:  { celebrated:false, lastInteraction:Date.now() },
-  settings: { soundOn:true, volume:0.7, calm:false, theme:'daylight' }
+  music:    { song:[], playing:false },
+  settings: { soundOn:true, volume:0.7, calm:false, theme:'daylight', vibrateOn:true }
 };
 
 // live timers, so a session reset can cancel every pending effect
-var timers = { jobs:[], reply:null, burst:null, idle:null };
+var timers = { jobs:[], reply:null, burst:null, idle:null, bee:null };
 function clearTimerList(list) { list.forEach(function(t){ clearTimeout(t); }); list.length = 0; }
 
 var STORE_KEY = 'clickety.parent';   // parent settings ONLY - never child activity
@@ -1079,6 +1268,7 @@ function loadSettings() {
     if (typeof v.soundOn === 'boolean') state.settings.soundOn = v.soundOn;
     if (typeof v.volume === 'number') state.settings.volume = Math.max(0, Math.min(1, v.volume));
     if (typeof v.calm === 'boolean') state.settings.calm = v.calm;
+    if (typeof v.vibrateOn === 'boolean') state.settings.vibrateOn = v.vibrateOn;
     if (v.theme === 'space' || v.theme === 'daylight') state.settings.theme = v.theme;
   } catch(e) {}
 }
@@ -1110,7 +1300,12 @@ function applySettings() {
   sound.enabled = state.settings.soundOn;
   sound.setVolume(state.settings.volume);          // no AudioContext created here
   document.body.classList.toggle('calm', state.settings.calm);
+  document.body.classList.toggle('motion-on', !state.settings.calm);   // a parent's "Calm off" wins over the device
   setSwitch('pp-sound', state.settings.soundOn);
+  setSwitch('pp-vibrate', state.settings.vibrateOn);
+  var vr = document.getElementById('pp-vibrate-row');
+  if (vr) vr.style.display = (navigator && 'vibrate' in navigator) ? '' : 'none';
+  if (typeof syncMute === 'function') syncMute();
   setSwitch('pp-calm', state.settings.calm);
   applyTheme(state.settings.theme);
   var v = document.getElementById('pp-volume'); if (v) v.value = String(Math.round(state.settings.volume * 100));
@@ -1134,7 +1329,7 @@ function particleBudget(want) {
 
 function sparkleBurst(x, y, n) {
   if (state.settings.calm) return;
-  n = particleBudget(n || 3);
+  n = particleBudget((n || 3) + 2);
   if (!n) return;
   var layer = particleLayer();
   if (!layer) return;
@@ -1145,8 +1340,8 @@ function sparkleBurst(x, y, n) {
     var el = document.createElement('div');
     el.className = 'sparkle';
     el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    el.style.left = (x + (Math.random() - .5) * 80) + 'px';
-    el.style.top  = (y + (Math.random() - .5) * 60) + 'px';
+    el.style.left = (x + (Math.random() - .5) * 110) + 'px';
+    el.style.top  = (y + (Math.random() - .5) * 80) + 'px';
     group.appendChild(el);
   }
   layer.appendChild(group);
@@ -1214,12 +1409,13 @@ function celebrateWork() {
   } else {
     sound.playAny(['chime','done','bloop']);
   }
+  if (typeof maybeBee === 'function') setTimeout(function(){ maybeBee(true); }, 900);
 }
 
 // ===== USAGE (grown-up approved) =====
 // Counts app opens and which world is opened, through Vercel Web Analytics on this
 // same site. No cookies, no names, nothing typed or drawn, no query strings.
-var USAGE_WORLDS = ['paper','terminal','draw','parcels','call'];
+var USAGE_WORLDS = ['paper','terminal','draw','parcels','call','music'];
 var usageLast = '';
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 window.va('beforeSend', function (ev) {
@@ -1250,13 +1446,14 @@ function switchWorld(world) {
   state.world = world;
   // the top bar says where she is; the dock below is the one place to move
   var bIcon = document.getElementById('world-badge-icon');
-  if (bIcon) bIcon.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹' }[world] || '🖥️';
+  if (bIcon) bIcon.textContent = { paper:'📄', terminal:'💻', draw:'🎨', parcels:'📦', call:'📹', music:'🎹' }[world] || '🖥️';
   var bName = document.getElementById('world-badge-name');
-  if (bName) bName.textContent = { paper:'Notes', terminal:'Terminal', draw:'Draw', parcels:'Parcels', call:'Call' }[world] || '';
+  if (bName) bName.textContent = { paper:'Notes', terminal:'Terminal', draw:'Draw', parcels:'Parcels', call:'Call', music:'Music' }[world] || '';
   if (world === 'terminal') initTerminal();
   else if (world === 'draw') initDraw();
   else if (world === 'parcels') initParcels();
   else if (world === 'call') { syncMeet(); waveOnce(); }
+  else if (world === 'music') renderSong();
 }
 
 // ===== NOTES (docs) =====
@@ -1692,9 +1889,8 @@ function strokeColor(st) {
   st.hue = (st.hue + 6) % 360;
   return 'hsl(' + st.hue + ',90%,55%)';
 }
-function canvasPoint(e) {
-  var c = drawCanvas();
-  var r = c.getBoundingClientRect();
+function canvasPoint(e, rect) {
+  var r = rect || drawCanvas().getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 function syncDrawTools() {
@@ -1723,7 +1919,8 @@ function drawDown(e) {
   e.preventDefault();
   sizeDrawCanvas();
   try { c.setPointerCapture(e.pointerId); } catch(err) {}
-  var p = canvasPoint(e);
+  var rect = c.getBoundingClientRect();
+  var p = canvasPoint(e, rect);
   if (state.draw.stampMode) {
     placeStamp(p.x, p.y, DRAW_STAMPS[state.draw.stamp], [44, 64, 96][state.draw.size]);
     sound.playAny(['pop','bloop']);
@@ -1732,7 +1929,7 @@ function drawDown(e) {
     return;
   }
   drawHue = (drawHue + 40) % 360;
-  var stroke = { x: p.x, y: p.y, hue: drawHue };
+  var stroke = { x: p.x, y: p.y, hue: drawHue, rect: rect };
   drawStrokes[e.pointerId] = stroke;
   var ctx = drawCtx();
   ctx.fillStyle = strokeColor(stroke);
@@ -1749,7 +1946,7 @@ function drawMove(e) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.lineWidth = DRAW_SIZES[state.draw.size];
   pts.forEach(function(pe) {
-    var p = canvasPoint(pe);
+    var p = canvasPoint(pe, st.rect);
     ctx.strokeStyle = strokeColor(st);
     ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     st.x = p.x; st.y = p.y;
@@ -1984,8 +2181,8 @@ function flyParcel(fromRect, parcel) {
   var layer = document.getElementById('particle-layer') || document.body;
   layer.appendChild(f);
   void f.offsetWidth;
-  f.style.transform = 'translate(' + (to.left - fromRect.left) + 'px,' + (to.top - fromRect.top) + 'px)';
-  f.style.width = to.width + 'px'; f.style.height = to.height + 'px';
+  f.style.transform = 'translate(' + (to.left - fromRect.left) + 'px,' + (to.top - fromRect.top) + 'px) scale(' +
+    (to.width / fromRect.width) + ',' + (to.height / fromRect.height) + ')';
   setTimeout(function(){ f.remove(); slot.style.visibility = ''; }, 480);
   return true;
 }
@@ -2106,6 +2303,7 @@ function idleTargetSelector() {
   if (state.world === 'call') return '.react-btn';
   if (state.world === 'draw') return '#draw-tools .pot.on';
   if (state.world === 'parcels') return '.parcel';
+  if (state.world === 'music') return '#music-world .pad.bar';
   return '#btn-bold';
 }
 function scheduleIdleCue() {
@@ -2124,6 +2322,7 @@ function noteInteraction() {
   state.session.lastInteraction = Date.now();
   clearIdleCue();
   scheduleIdleCue();
+  if (typeof maybeBee === 'function') maybeBee(false);
 }
 
 // ===== FULLSCREEN =====
@@ -2288,6 +2487,8 @@ function resetSession() {
   state.meet = { muted:false, camOff:false, hand:false, sharing:false, responder:0 };
   state.draw = { color:'#ef4444', size:1, stamp:0, stampMode:false, marks:0, gallery:[] };
   state.parcels = { belt:[], truck:[], delivered:0, seq:0, sending:false };
+  state.music = { song:[], playing:false }; renderSong();
+  removeBee(); bee.caught = 0; bee.taps = 0; renderHoney();
   var tr = document.getElementById('truck'); if (tr) tr.classList.remove('away','arrive');
   if (state.world === 'parcels') initParcels(); else renderParcels();
   drawStrokes = {};
@@ -2324,7 +2525,7 @@ function dispatch(action, el, e) {
 
     case 'world':
       if (!el.dataset.w) break;
-      sound.playAny(['sparkle','pop','bloop']); sparkleBurst(x, y, 3);
+      sound.play('whoosh'); sparkleBurst(x, y, 3);
       switchWorld(el.dataset.w);
       break;
 
@@ -2462,6 +2663,22 @@ function dispatch(action, el, e) {
       applySettings(); saveSettings();
       break;
 
+    case 'mute':
+      state.settings.soundOn = !state.settings.soundOn;
+      applySettings(); saveSettings();
+      if (state.settings.soundOn) sound.play('pop');
+      break;
+
+    case 'pp-vibrate':
+      state.settings.vibrateOn = !state.settings.vibrateOn;
+      applySettings(); saveSettings();
+      if (state.settings.vibrateOn) { try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {} }
+      break;
+
+    case 'music-play':
+      playSong();
+      break;
+
     case 'pp-calm':
       state.settings.calm = !state.settings.calm;
       applySettings(); saveSettings();
@@ -2588,6 +2805,10 @@ function flushBurst() {
   if (b.world === 'draw') {
     if (b.back && !b.text) { sound.play('nudge'); return; }
     stampFromBurst(b.text, b.keys);
+    return;
+  }
+  if (b.world === 'music') {
+    musicFromBurst(b.text, b.keys);
     return;
   }
   if (b.world === 'call') {
@@ -2738,6 +2959,260 @@ function registerOffline() {
   } catch(e) {}
 }
 
+// ===== PRESS FEEDBACK (2 Jan 2027) =====
+// A button answers the moment a finger lands, not when it lifts: it squishes at once,
+// springs back on release, a coloured ring spreads from the finger and, on phones that
+// can, the phone gives a tiny buzz. The work itself still happens on the tap, as before.
+var pressedEls = [];
+var RING_COLORS = ['#ffd93d','#4d96ff','#ff6b6b','#6bcb77','#c77dff','#ff8c42'];
+var ringPool = [], ringNext = 0, ringColor = 0;
+function adultUiOpen() { return grownupOpen() || parentPanelOpen(); }
+function springBack(el) {
+  if (state.settings.calm || !el || !el.animate) return;
+  try { el.animate([{ scale: '.88' }, { scale: '1.08', offset: .55 }, { scale: '1' }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' }); } catch (e) {}
+}
+function releasePressed(spring) {
+  pressedEls.forEach(function(el) {
+    el.classList.remove('pressing');
+    if (spring) springBack(el);
+  });
+  pressedEls.length = 0;
+}
+function tapRing(x, y) {
+  if (state.settings.calm || adultUiOpen()) return;
+  var layer = document.getElementById('tap-layer');
+  if (!layer || !layer.animate) return;                        // no Web Animations: no ring at all
+  if (ringPool.length < 8) {
+    var r = document.createElement('div'); r.className = 'tap-ring';
+    layer.appendChild(r); ringPool.push(r);
+  }
+  var ring = ringPool[ringNext % ringPool.length]; ringNext++;
+  ring.style.setProperty('--ring', RING_COLORS[ringColor++ % RING_COLORS.length]);
+  ring.style.left = x + 'px'; ring.style.top = y + 'px';
+  try {
+    ring.animate([{ transform: 'scale(.2)', opacity: .95 }, { transform: 'scale(1.7)', opacity: 0 }],
+                 { duration: 460, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  } catch (e) {}
+}
+function tapBuzz(e) {
+  if (!state.settings.vibrateOn || e.pointerType !== 'touch' || adultUiOpen()) return;
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
+}
+function setupPress() {
+  document.addEventListener('pointerdown', function(e) {
+    if (e.button > 0) return;
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-action]') : null;
+    if (!(t && t.id === 'draw-canvas')) tapRing(e.clientX, e.clientY);
+    if (!el) return;
+    releasePressed(false);
+    el.classList.add('pressing');
+    pressedEls.push(el);
+    tapBuzz(e);
+  }, { capture: true, passive: true });
+  document.addEventListener('pointerup', function() { releasePressed(true); }, { capture: true, passive: true });
+  document.addEventListener('pointercancel', function() { releasePressed(false); }, { capture: true, passive: true });
+}
+
+// ===== SOUND SWITCH IN THE TOP BAR =====
+// One tap mutes or unmutes; it is the same setting as Sound in Parent settings.
+function syncMute() {
+  var b = document.getElementById('mute-btn');
+  if (!b) return;
+  var on = !!state.settings.soundOn;
+  b.textContent = on ? '🔊' : '🔇';
+  b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+  b.setAttribute('aria-pressed', on ? 'false' : 'true');
+  b.classList.toggle('muted', !on);
+}
+
+// ===== BEE FRIEND =====
+// Now and then a bee buzzes across the desk. Catch it and it giggles, spins away and
+// leaves a honey pot in the top bar. It never comes in Calm mode or over grown-up screens.
+var BEE_EVERY = 18;          // interactions between visits
+var BEE_GAP_MS = 20000;      // and never more often than this
+var bee = { taps: 0, last: 0, el: null, caught: 0 };
+function renderHoney() {
+  var h = document.getElementById('honey'), c = document.getElementById('honey-count');
+  if (!h || !c) return;
+  c.textContent = String(bee.caught);
+  h.hidden = bee.caught === 0;
+}
+function removeBee() {
+  if (timers.bee) { clearTimeout(timers.bee); timers.bee = null; }
+  if (bee.el) { bee.el.remove(); bee.el = null; }
+}
+function maybeBee(force) {
+  if (state.screen !== 'desk' || state.settings.calm || bee.el || adultUiOpen()) return false;
+  if (!force) { bee.taps++; if (bee.taps < BEE_EVERY) return false; }
+  if (bee.last && Date.now() - bee.last < BEE_GAP_MS) return false;
+  bee.taps = 0; bee.last = Date.now();
+  flyBee();
+  return true;
+}
+function flyBee() {
+  var b = document.createElement('button');
+  b.className = 'bee-friend' + (Math.random() < .5 ? ' rtl' : '');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Bee friend');
+  var s = document.createElement('span'); s.textContent = '🐝'; b.appendChild(s);
+  var h = window.innerHeight || 600;
+  var y0 = Math.round(h * (.18 + Math.random() * .38));
+  var y1 = Math.max(40, y0 + Math.round((Math.random() > .5 ? 1 : -1) * h * .12));
+  b.style.setProperty('--y0', y0 + 'px'); b.style.setProperty('--y1', y1 + 'px');
+  b.addEventListener('pointerdown', function(e) { e.preventDefault(); catchBee(); });   // a moving target: catch on touch
+  b.addEventListener('click', catchBee);
+  document.body.appendChild(b);
+  bee.el = b;
+  sound.play('buzz');
+  timers.bee = setTimeout(function() { timers.bee = null; if (bee.el === b) removeBee(); }, 6200);
+}
+function catchBee() {
+  var b = bee.el;
+  if (!b || b.dataset.caught) return;
+  b.dataset.caught = '1';
+  if (timers.bee) { clearTimeout(timers.bee); timers.bee = null; }
+  var r = b.getBoundingClientRect ? b.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  b.style.left = r.left + 'px'; b.style.top = r.top + 'px';
+  b.classList.add('caught');
+  bee.caught++;
+  renderHoney();
+  var honey = document.getElementById('honey');
+  if (honey && honey.animate && !state.settings.calm) {
+    try { honey.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' }); } catch (e) {}
+  }
+  sound.play('giggle');
+  setTimeout(function() { sound.play('yay'); }, 380);
+  sparkleBurst(r.left + r.width / 2, r.top + r.height / 2, 8);
+  setTimeout(function() { if (bee.el === b) { b.remove(); bee.el = null; } }, 800);
+}
+
+// ===== MUSIC: A XYLOPHONE AND FUN SOUNDS =====
+// Eight colour bars play a friendly scale the moment a finger lands; a finger sliding
+// across them plays each bar it passes, and several fingers play together. The drum,
+// clap, frog and bell add fun sounds. ▶️ plays back the last 16 sounds she made,
+// lighting each one, and a replay counts as finished work.
+var MUSIC_NOTES = [262, 294, 330, 349, 392, 440, 494, 523];
+var MUSIC_FUN = { drum: 'drum', clap: 'clap', boing: 'boing', bell: 'bell' };
+var SONG_CAP = 16;
+var SONG_DEMO = ['0','0','4','4','5','5','4'];
+var musicFingers = {};
+function padEl(key) { return document.querySelector('#music-world .pad[data-pad="' + key + '"]'); }
+function padColor(pad) { return (pad && pad.style.getPropertyValue('--c')) || '#fbbf24'; }
+function lightPad(pad) {
+  if (!pad) return;
+  pad.classList.add('lit');
+  if (pad._litTimer) clearTimeout(pad._litTimer);
+  pad._litTimer = setTimeout(function() { pad.classList.remove('lit'); }, 190);
+}
+function musicNote(pad) {
+  if (state.settings.calm || !pad || !pad.getBoundingClientRect) return;
+  if (!particleBudget(1)) return;
+  var layer = particleLayer();
+  if (!layer) return;
+  var r = pad.getBoundingClientRect();
+  var group = document.createElement('div');
+  group.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  var n = document.createElement('div');
+  n.className = 'music-note';
+  n.textContent = ['♪','♫','🎵','🎶'][Math.floor(Math.random() * 4)];
+  n.style.left = (r.left + r.width / 2 - 14) + 'px';
+  n.style.top = (r.top + 6) + 'px';
+  n.style.setProperty('--c', padColor(pad));
+  n.style.setProperty('--dx', Math.round((Math.random() - .5) * 60) + 'px');
+  group.appendChild(n);
+  layer.appendChild(group);
+  setTimeout(function() { group.remove(); }, 950);
+}
+function playPad(pad, record) {
+  if (!pad) return;
+  var key = pad.dataset.pad;
+  if (/^[0-7]$/.test(key)) sound.play('note', MUSIC_NOTES[+key]);
+  else sound.play(MUSIC_FUN[key] || 'pop');
+  lightPad(pad);
+  musicNote(pad);
+  if (record !== false && !state.music.playing) {
+    state.music.song.push(key);
+    if (state.music.song.length > SONG_CAP) state.music.song.shift();
+    renderSong();
+  }
+}
+function renderSong(nowIndex) {
+  var dots = document.getElementById('song-dots');
+  if (!dots) return;
+  dots.textContent = '';
+  state.music.song.forEach(function(k, i) {
+    var d = document.createElement('i');
+    d.style.setProperty('--c', padColor(padEl(k)));
+    if (i === nowIndex) d.className = 'now';
+    dots.appendChild(d);
+  });
+  var btn = document.getElementById('song-play');
+  if (btn) btn.classList.toggle('busy', !!state.music.playing);
+}
+function playSong() {
+  if (state.music.playing) { sound.play('nudge'); return false; }
+  var mine = state.music.song.length > 0;
+  var song = mine ? state.music.song.slice() : SONG_DEMO;
+  state.music.playing = true;
+  renderSong();
+  song.forEach(function(k, i) {
+    timers.jobs.push(setTimeout(function() {
+      playPad(padEl(k), false);
+      if (mine) renderSong(i);
+    }, i * 300));
+  });
+  timers.jobs.push(setTimeout(function() {
+    state.music.playing = false;
+    renderSong();
+    celebrateWork();
+    var b = document.getElementById('song-play');
+    if (b && b.getBoundingClientRect) { var r = b.getBoundingClientRect(); sparkleBurst(r.left + r.width / 2, r.top, 5); }
+  }, song.length * 300 + 200));
+  return true;
+}
+// A keyboard burst in Music plays up to three bars from her letters.
+function musicFromBurst(text, keys) {
+  var letters = String(text || '').replace(/\s+/g, '').slice(0, 3);
+  if (!letters) { playPad(padEl('drum')); return; }
+  for (var i = 0; i < letters.length; i++) {
+    (function(k, delay) {
+      timers.jobs.push(setTimeout(function() { playPad(padEl(String(k))); }, delay));
+    })(letters.toLowerCase().charCodeAt(i) % 8, i * 140);
+  }
+}
+function setupMusic() {
+  var world = document.getElementById('music-world');
+  if (!world) return;
+  world.addEventListener('pointerdown', function(e) {
+    if (state.screen !== 'desk' || state.world !== 'music') return;
+    var pad = e.target && e.target.closest ? e.target.closest('.pad') : null;
+    if (!pad || !world.contains(pad)) return;
+    if (e.cancelable) e.preventDefault();            // no text selection, no waiting for the lift
+    musicFingers[e.pointerId] = pad;
+    playPad(pad);
+  });
+  world.addEventListener('pointermove', function(e) {
+    if (!(e.pointerId in musicFingers)) return;
+    var el = null;
+    if (document.elementFromPoint && e.clientX != null) { try { el = document.elementFromPoint(e.clientX, e.clientY); } catch (err) {} }
+    var pad = el && el.closest ? el.closest('.pad.bar') : null;   // sliding plays along the xylophone
+    if (!pad || pad === musicFingers[e.pointerId]) return;
+    musicFingers[e.pointerId] = pad;
+    playPad(pad);
+  });
+  ['pointerup', 'pointercancel'].forEach(function(evt) {
+    world.addEventListener(evt, function(e) { delete musicFingers[e.pointerId]; });
+  });
+  // Enter or Space on a focused bar (keyboard users) plays it too; a finger already played it.
+  world.addEventListener('click', function(e) {
+    if (e.detail !== 0) return;
+    var pad = e.target && e.target.closest ? e.target.closest('.pad') : null;
+    if (pad && world.contains(pad)) playPad(pad);
+  });
+  renderSong();
+}
+
 // ===== AUTO START =====
 loadSettings();
 applySettings();
@@ -2751,6 +3226,9 @@ renderMission();
 scheduleIdleCue();
 setupDraw();
 setupParcelSwipe();
+setupPress();
+setupMusic();
+syncMute();
 setupStickyFullscreen();
 setupTouchGuards();
 registerOffline();

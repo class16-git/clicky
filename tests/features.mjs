@@ -1,5 +1,6 @@
 // Feature tests, run by tests/smoke.mjs.
 export * from './usability.mjs';
+export * from './playful.mjs';
 export async function run({ boot, key, click, $, wait, ok }) {
   // ---- Draw ----
   {
